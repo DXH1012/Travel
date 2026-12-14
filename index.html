@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>東京五日行程</title>
+<meta name="claude:search" content="兩人東京五天四夜行程頁面，分成 Day1 到 Day5 分頁，點選即可看每天的行程、交通、要準備的東西與花費。另有代購清單、10 萬日圓現金預算與建議付款方式、還缺什麼的檢查表。版面素淨，類似旅遊手冊或行程表。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{
+  /* 版面：頂部分頁列 + 單欄內容，一次只看一天 */
+  --bg:#f6f7f9; --surface:#ffffff; --ink:#1b2430; --muted:#5d6877; --line:#dde2e8;
+  --accent:#1f5fbf; --accent-soft:#e6eefb;
+  --cash:#17704a; --cash-soft:#e2f3ea; --card:#6a3fb5; --card-soft:#efe8fa; --paid:#5d6877; --paid-soft:#e9ecf0;
+  --warn:#9a5b00; --warn-soft:#fff2d9;
+  --font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+:root[data-theme="dark"]{--bg:#12161c;--surface:#1b212a;--ink:#e8ecf1;--muted:#9aa5b4;--line:#2d3642;--accent:#7fb0ff;--accent-soft:#1f2c42;--cash:#6fd1a0;--cash-soft:#173325;--card:#bda1f2;--card-soft:#2a2140;--paid:#9aa5b4;--paid-soft:#252d38;--warn:#f0b455;--warn-soft:#3a2d12;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161c;--surface:#1b212a;--ink:#e8ecf1;--muted:#9aa5b4;--line:#2d3642;--accent:#7fb0ff;--accent-soft:#1f2c42;--cash:#6fd1a0;--cash-soft:#173325;--card:#bda1f2;--card-soft:#2a2140;--paid:#9aa5b4;--paid-soft:#252d38;--warn:#f0b455;--warn-soft:#3a2d12;color-scheme:dark}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.65}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<style>
+header.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.wrap{max-width:780px;margin:0 auto;padding:0 16px}
+.brand{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0 6px}
+.brand h1{font-size:18px;margin:0}
+.brand span{font-size:13px;color:var(--muted)}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:thin}
+nav.tabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 14px;font-weight:500;min-height:40px}
+nav.tabs button[aria-selected="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+:root[data-theme="dark"] nav.tabs button[aria-selected="true"]{color:#0b1220}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) nav.tabs button[aria-selected="true"]{color:#0b1220}}
+nav.tabs .sep{flex:0 0 1px;background:var(--line);margin:4px 2px}
+main{padding:16px 0 80px}
+</style>
+<header class="top"><div class="wrap">
+  <div class="brand"><h1>東京 5 天 4 夜（2 人）</h1><span>12/15 – 12/19・上野 APA 飯店</span></div>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="分頁"></nav>
+</div></header>
+<main class="wrap" id="view"></main>
+
+<style>
+h2{font-size:22px;margin:4px 0 4px;text-wrap:balance}
+h3{font-size:16px;margin:24px 0 8px;color:var(--muted);font-weight:700;letter-spacing:.02em}
+.lead{color:var(--muted);margin:0 0 12px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stat{padding:10px 12px}
+.stat b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.stat small{color:var(--muted)}
+.grid5{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.daycard{text-align:left;padding:14px;border:1px solid var(--line);background:var(--surface);border-radius:10px;display:flex;flex-direction:column;gap:2px}
+.daycard:hover{border-color:var(--accent)}
+.daycard .d{font-weight:700;color:var(--accent)}
+.daycard .t{font-size:17px;font-weight:700}
+.daycard .s{font-size:14px;color:var(--muted)}
+.rule{padding:12px 14px;margin:10px 0}
+.rule ul{margin:6px 0 0;padding-left:20px}
+.rule li{margin:2px 0}
+.chip{display:inline-block;font-size:12px;line-height:1;padding:4px 8px;border-radius:999px;border:1px solid transparent;font-weight:500;white-space:nowrap}
+.chip.go{background:var(--accent-soft);color:var(--accent)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.pill{border:1px solid transparent;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;min-height:32px;white-space:nowrap}
+.pill.cash{background:var(--cash-soft);color:var(--cash);border-color:var(--cash)}
+.pill.card{background:var(--card-soft);color:var(--card);border-color:var(--card)}
+.pill.paid{background:var(--paid-soft);color:var(--paid);border-color:var(--paid)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0 6px}
+.bar button,.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 12px;font-size:14px;min-height:36px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:7px 14px;min-height:38px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+:root[data-theme="dark"] .seg button[aria-pressed="true"]{color:#0b1220}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .seg button[aria-pressed="true"]{color:#0b1220}}
+</style>
+<style>
+details.stop{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+details.stop>summary{list-style:none;cursor:pointer;padding:10px 12px;display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:start;min-height:48px}
+details.stop>summary::-webkit-details-marker{display:none}
+details.stop>summary .tm{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent)}
+details.stop>summary .nm{font-weight:700}
+details.stop>summary .tr{display:block;font-size:14px;color:var(--muted);font-weight:400}
+details.stop>summary::after{content:"＋";color:var(--muted);font-weight:700;align-self:center}
+details.stop[open]>summary::after{content:"－"}
+details.stop .body{padding:0 12px 12px 78px;color:var(--ink)}
+details.stop .body p{margin:6px 0}
+@media (max-width:520px){details.stop>summary{grid-template-columns:48px 1fr auto;gap:8px}details.stop .body{padding-left:12px}}
+.box{padding:12px 14px;margin:8px 0}
+.box ul{margin:4px 0 0;padding-left:20px}
+.box li{margin:3px 0}
+.warnbox{background:var(--warn-soft);border:1px solid var(--warn);color:var(--ink);border-radius:10px;padding:10px 14px;margin:8px 0}
+label.ck{display:flex;gap:10px;align-items:flex-start;padding:8px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+label.ck:last-child{border-bottom:0}
+label.ck input{width:22px;height:22px;margin-top:2px;flex:0 0 auto;accent-color:var(--accent)}
+label.ck input:checked+span{color:var(--muted);text-decoration:line-through}
+label.ck small{display:block;color:var(--muted);text-decoration:none}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th,.tbl td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl th{font-size:13px;color:var(--muted);font-weight:500}
+.tbl td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl small{display:block;color:var(--muted)}
+.scroll{overflow-x:auto}
+.tot td{font-weight:700;border-top:2px solid var(--line)}
+.meter{height:14px;border-radius:7px;background:var(--paid-soft);overflow:hidden;margin:8px 0}
+.meter i{display:block;height:100%;background:var(--cash)}
+.meter i.over{background:#c0392b}
+.shop{padding:14px;margin:10px 0}
+.shop h4{margin:0 0 4px;font-size:17px}
+.shop .row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}
+.shop label.f{display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:3px}
+.shop input[type=number],.shop input[type=text]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-height:40px;width:110px}
+.shop input[type=text]{width:150px}
+.shop .done{display:flex;gap:8px;align-items:center;font-weight:500}
+.shop .done input{width:22px;height:22px;accent-color:var(--accent)}
+.note{color:var(--muted);font-size:14px}
+a{color:var(--accent)}
+details.addf{margin:10px 0;padding:10px 12px}
+details.addf>summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:32px}
+.fg{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:10px}
+.fg label.f{display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:3px}
+.fg input,.fg select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-height:40px;max-width:100%}
+.fg input[type=text]{width:160px}.fg input[type=number]{width:120px}
+.btn.del{margin:6px 0 0 8px;padding:3px 10px;min-height:30px;font-size:13px;color:#c0392b}
+</style>
+<script>
+(function(){
+"use strict";
+var RATE=0.21;
+var S={c:{},m:{},park:"land",p:{},q:{},w:{},b:{}};
+try{var raw=localStorage.getItem("tokyo-trip-v1");if(raw){var o=JSON.parse(raw);for(var k in o){S[k]=o[k]}}}catch(e){}
+function save(){try{localStorage.setItem("tokyo-trip-v1",JSON.stringify(S))}catch(e){}}
+function yen(n){return "¥"+Math.round(n).toLocaleString("en-US")}
+function twd(n){return "NT$"+Math.round(n*RATE).toLocaleString("en-US")}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+var MLAB={cash:"現金",card:"信用卡",paid:"已付"};
+var MNEXT={cash:"card",card:"paid",paid:"cash"};
+
+/* ---------- 花費資料（2 人合計，日圓，皆為估計） ---------- */
+var B=[
+ {id:"b1a",day:1,n:"Skyliner 成田→京成上野 2 人",a:4620,m:"card",note:"單程 ¥2,310×2（官網折扣價）。已買好請點成「已付」"},
+ {id:"b1b",day:1,n:"交通 IC：上野→御徒町、淺草、晴空塔",a:1000,m:"cash",note:"IC 用現金儲值"},
+ {id:"b1c",day:1,n:"午餐（阿美橫町）",a:3000,m:"cash",note:"小店多半只收現金"},
+ {id:"b1d",day:1,n:"晚餐＋淺草小吃",a:6000,m:"cash",note:""},
+ {id:"b1e",day:1,n:"晴空塔咖啡／甜點",a:1500,m:"cash",note:""},
+ {id:"b2a",day:2,n:"交通 IC：往返橫濱＋港未來",a:2800,m:"cash",note:"JR 御徒町↔桜木町 約 ¥600／人／趟"},
+ {id:"b2b",day:2,n:"紅磚倉庫聖誕市集入場料 2 人",a:1000,m:"cash",note:"每人 ¥500 起，依日期而定。現場付款方式未確認，帶卡備用"},
+ {id:"b2c",day:2,n:"市集吃喝（新港中央廣場區）",a:3500,m:"card",note:"新港中央廣場區公告只收無現金"},
+ {id:"b2d",day:2,n:"中華街午餐",a:5000,m:"cash",note:""},
+ {id:"b2e",day:2,n:"港未來選配（摩天輪等）",a:2000,m:"cash",note:"選配，可刪"},
+ {id:"b2f",day:2,n:"回程晚餐（東京站或秋葉原）",a:5000,m:"cash",note:""},
+ {id:"b3a",day:3,n:"交通 IC：往返舞濱 2 人",a:1800,m:"cash",note:"單程約 ¥450／人"},
+ {id:"b3b",day:3,n:"Resort Line 往返 2 人（海洋才需要）",a:0,s:1200,m:"cash",note:"單程 ¥300／人"},
+ {id:"b3c",day:3,n:"Disney Premier Access（快速通關）2 人",a:11000,s:13000,m:"card",note:"只能在園內用官方 App 買，App 只收信用卡"},
+ {id:"b3d",day:3,n:"園內餐點（午、晚、點心）",a:10000,m:"cash",note:""},
+ {id:"b3e",day:3,n:"周邊、紀念品",a:6000,m:"cash",note:""},
+ {id:"b4a",day:4,n:"交通 IC：山手線、澀谷、新宿",a:1600,m:"cash",note:""},
+ {id:"b4b",day:4,n:"原宿小吃",a:2000,m:"cash",note:""},
+ {id:"b4c",day:4,n:"澀谷午餐",a:4000,m:"cash",note:""},
+ {id:"b4d",day:4,n:"SHIBUYA SKY 2 人",a:6800,m:"card",note:"線上票 15:00 後入場 ¥3,400／人。需先預約"},
+ {id:"b4e",day:4,n:"新宿晚餐（思い出横丁等）",a:8000,m:"cash",note:"小店常只收現金"},
+ {id:"b5a",day:5,n:"Skyliner 京成上野→成田 2 人",a:4620,m:"card",note:"已買好請點成「已付」"},
+ {id:"b5b",day:5,n:"午餐（上野、阿美橫町）",a:3500,m:"cash",note:""},
+ {id:"b5c",day:5,n:"伴手禮、藥妝、唐吉訶德",a:12000,m:"cash",note:"含退稅前金額，退稅需護照"},
+ {id:"b5d",day:5,n:"機場晚餐、咖啡",a:5000,m:"cash",note:""}
+];
+var SHOP=[
+ {id:"s1",n:"聖誕帽皮卡丘吊飾玩偶（騎粉紅載具款）",where:"Day 4・澀谷 PARCO 6 樓 寶可夢中心",pay:"現金",q:1,
+  note:"官方商品名與價格不明，可能已售完。先用官方網站或 X 查，再請對方確認款式。營業 10:00–21:00。",day:4},
+ {id:"s2",n:"Kasugai つぶグミ PREMIUM 濃厚ぶどう 75g",where:"Day 5・阿美橫町、藥妝或唐吉訶德（Day 4 若遇到也可買）",pay:"現金",q:1,
+  note:"照片貨架價：本體 ¥198，含稅 8% 約 ¥214。",day:5},
+ {id:"s3",n:"MEVIUS EXTRA LIGHTS「2 CARTONS」2 條（共 400 支）",where:"Day 5・成田機場出境後免稅店",pay:"現金",q:2,
+  note:"台灣成年人免稅額度每人 200 支（1 條）。兩人各帶 1 條就不用申報，超過要走紅線申報課稅，沒申報會被沒入並罰款。限自用不得轉售。成田免稅店有沒有貨未確認。",day:5}
+];
+function CU(){if(!S.cu)S.cu={shop:[],spend:[],stops:{}};if(!S.cu.shop)S.cu.shop=[];if(!S.cu.spend)S.cu.spend=[];if(!S.cu.stops)S.cu.stops={};return S.cu}
+function allB(){return B.concat(CU().spend)}
+function allShop(){return SHOP.concat(CU().shop)}
+function amt(it){return (S.park==="sea"&&it.s!==undefined)?it.s:it.a}
+function meth(it){return S.m[it.id]||it.m}
+function shopTotal(){var t=0;allShop().forEach(function(s){t+=(+S.p[s.id]||0)*(+S.q[s.id]||s.q)});return t}
+function sums(day){
+  var cash=0,card=0,paid=0;
+  allB().forEach(function(it){if(day&&it.day!==day)return;var a=amt(it),m=meth(it);if(m==="cash")cash+=a;else if(m==="card")card+=a;else paid+=a});
+  return {cash:cash,card:card,paid:paid};
+}
+/* ---------- 行程資料 ---------- */
+var DAYS=[
+{n:1,date:"12/15（二）",title:"抵達・阿美橫町・淺草・晴空塔",one:"中午到成田，搭 Skyliner 進上野，下午 3 點入住，晚上看淺草與晴空塔夜景。",
+ move:["成田→京成上野：Skyliner 約 41 分，要預約座位（1 個月前日本時間 09:00 開放）","京成上野→御徒町：JR 1 站約 ¥150，或步行 15–20 分","新御徒町→淺草：筑波快線（TX）1 站","淺草→晴空塔：步行約 20 分，或東武線 1 站；回程東武→淺草→TX 回新御徒町","全程用 Suica（Apple 錢包），不用另外買票"],
+ stops:[
+ {t:"05:00",n:"桃園機場報到",tr:"BR184 07:55 起飛",note:"至少提前 2.5 小時到機場。先確認 Visit Japan Web QR 已截圖、護照與登機證在手上。"},
+ {t:"12:00",n:"抵達成田，入境",tr:"入境審查＋海關 約 45–75 分（估）",note:"出示 Visit Japan Web 的 QR Code。開啟 eSIM。用樂天兌換券的人，到京成櫃檯帶護照換 Skyliner 票。"},
+ {t:"13:15",n:"Skyliner → 京成上野",tr:"約 41 分・預約座位・4 張票的前 2 張",note:"行李放車廂行李架。若錯過班次，到櫃檯或機器改位。這段是整趟行程少數要先訂的票。"},
+ {t:"14:15",n:"阿美橫町午餐",tr:"步行 15–20 分，或 JR 上野→御徒町 ¥150",note:"帶著行李逛不方便，吃完直接往飯店。小店多半只收現金，這裡正好用現金。"},
+ {t:"15:00",n:"APA 飯店 check-in",tr:"新御徒町站 A3 出口步行 1 分",note:"到太早可能先收行李，請到櫃檯確認（我沒有驗證飯店的寄放規定）。放好行李休息一下。"},
+ {t:"16:30",n:"淺草（雷門、仲見世通、淺草寺）",tr:"新御徒町 TX → 淺草 1 站",note:"仲見世通小吃多數收現金。投賽錢用硬幣，先留幾個 ¥5、¥10、¥100。"},
+ {t:"18:00",n:"晴空塔夜景",tr:"步行約 20 分，或東武 1 站",note:"在樓下看塔與商場就好，不上展望台，省下門票。"},
+ {t:"20:00",n:"晚餐後回飯店",tr:"東武→淺草→TX→新御徒町",note:"車資用 IC 扣。回飯店後把明天 Day 2 要用的 IC 餘額補好。"}
+ ],
+ prep:[
+  ["d1p1","Visit Japan Web QR（入境、海關）截圖存相簿"],
+  ["d1p2","Skyliner 票券（QR 或樂天兌換憑證）＋護照"],
+  ["d1p3","Suica 加入 Apple 錢包，餘額先有 ¥2,000 以上"],
+  ["d1p4","eSIM 已安裝，知道怎麼開啟"],
+  ["d1p5","現金 ¥50,000／人，兩人分開放"],
+  ["d1p6","飯店訂房確認信（手機截圖）"]
+ ],
+ back:["Skyliner 若當天停駛：京成本線特急或 Access Express 也到上野一帶，約 70–80 分（時間為估計，現場看看板）。"]},
+{n:2,date:"12/16（三）",title:"橫濱：聖誕市集與中華街",one:"一條 JR 直達橫濱，白天逛港未來與中華街，傍晚在紅磚倉庫看聖誕燈，回程在東京站吃飯。",
+ move:["御徒町→桜木町：JR 京濱東北線直達，約 45 分，約 ¥600／人","桜木町→港未來→紅磚倉庫：步行（汽車道）約 15–20 分","紅磚倉庫→中華街：みなとみらい線，馬車道或日本大通り站上車到「元町・中華街」","回程：桜木町或橫濱站搭京濱東北線→東京站（約 ¥500）→山手線／京濱東北線回御徒町"],
+ stops:[
+ {t:"08:30",n:"御徒町出發",tr:"JR 京濱東北線（往大船、磯子方向）",note:"早點出發，市集 11:00 才開，上午先逛港未來。"},
+ {t:"09:45",n:"桜木町・港未來散步",tr:"汽車道步行",note:"看橫濱地標塔、摩天輪外觀。想搭摩天輪是選配，價格以現場為準。"},
+ {t:"11:00",n:"紅磚倉庫 聖誕市集",tr:"步行約 15 分",note:"11/20–12/25 舉辦，12/5 起營業 11:00–22:00。入場料每人 ¥500 起（特定日 ¥1,000）。旁邊新港中央廣場是免費區，餐飲只收無現金，要用信用卡。"},
+ {t:"12:30",n:"中華街午餐",tr:"みなとみらい線 到 元町・中華街",note:"小攤與小店常收現金。可以分著吃，多試幾家。"},
+ {t:"14:30",n:"山下公園・海邊散步",tr:"中華街步行約 10 分",note:"天黑前的光線好拍照。冬天海風大，記得帶外套。"},
+ {t:"16:30",n:"回紅磚倉庫看燈",tr:"みなとみらい線 日本大通り站步行約 6 分",note:"日落約 16:30，天黑後聖誕樹點燈最好看。樹每 15 分鐘有一次光的演出。"},
+ {t:"18:30",n:"返回東京站，晚餐",tr:"桜木町→京濱東北線→東京站",note:"在東京站一番街或丸之內吃晚餐，再搭山手線回御徒町。"},
+ {t:"21:00",n:"回飯店",tr:"東京→御徒町 約 ¥170",note:"明天要早起去迪士尼，早點睡。把 TDR App 先登入好。"}
+ ],
+ prep:[
+  ["d2p1","IC 餘額 ¥3,000 以上"],
+  ["d2p2","信用卡帶著（新港中央廣場區只收無現金）"],
+  ["d2p3","紅磚倉庫入場方式與當日票價（看官網）"],
+  ["d2p4","保暖外套、圍巾（海邊風大）"]
+ ],
+ back:["下雨：改逛中華街店內、橫濱地標塔購物中心、紅磚倉庫 1、2 號館室內店家。","JR 故障：みなとみらい線可從橫濱站出發，經東急東橫線轉乘（路線以 Google Maps 當天為準）。"]},
+{n:3,date:"12/17（四）",title:"東京迪士尼",one:"開園 9:00、閉園 21:00。一進園先用 App 買快速通關，再排其餘設施。",
+ move:["御徒町→東京站：JR 山手線或京濱東北線約 10 分","東京站→舞濱：JR 京葉線約 15 分，東京站內要走約 10 分","全程約 50 分，單程約 ¥450／人","去海洋要再搭 Resort Line，單程 ¥300／人","回程 21:00 閉園後京葉線會很擠，建議 21:30 以後再走或提早離園"],
+ stops:[
+ {t:"07:20",n:"御徒町出發",tr:"JR → 東京站 → 京葉線 → 舞濱",note:"目標 08:15 到舞濱站。先在 App 找好入園 QR。"},
+ {t:"08:30",n:"排隊入園",tr:"",note:"開園 9:00。兩人的票都綁在同一個 TDR App 帳號，才能一次買快速通關。分開登入就各買各的。"},
+ {t:"09:00",n:"入園，馬上買快速通關（DPA）",tr:"園內、官方 TDR App",note:"只能入園後在 App 買，不能事先買，熱門設施很快賣完。付款只收信用卡。買第 2 個設施，要等第 1 個買後 60 分鐘，或第 1 個開始使用，兩者取早的。"},
+ {t:"09:30",n:"用快速通關玩第一個設施",tr:"",note:"先玩最熱門的，其餘設施用免費的整理券（Standby Pass）。"},
+ {t:"12:30",n:"午餐",tr:"",note:"園內餐廳可用現金。避開 12:00 前後最擠的時段。"},
+ {t:"15:00",n:"第二、三個快速通關設施",tr:"",note:"到時間再用，過了時段就失效。"},
+ {t:"18:00",n:"晚餐、聖誕遊行",tr:"",note:"樂園的聖誕遊行「Toys Wondrous Christmas!」到 12/25，快速通關席位 ¥3,500。不買也能站著看，要早點占位。"},
+ {t:"21:30",n:"離園返回",tr:"舞濱 → 京葉線 → 東京站 → 御徒町",note:"到飯店約 22:30。若 JR 停駛，看下方備案。"}
+ ],
+ prep:[
+  ["d3p1","下載並登入 TDR App，票券 QR 綁好"],
+  ["d3p2","行動電源（App 很耗電）、充電線"],
+  ["d3p3","信用卡（App 買快速通關只收信用卡）"],
+  ["d3p4","現金 ¥10,000 左右（餐點、周邊）"],
+  ["d3p5","IC 餘額 ¥2,000 以上"],
+  ["d3p6","確定要去樂園或海洋，頁面上點切換"]
+ ],
+ back:["A：大江戶線 新御徒町→門前仲町，換東京地下鐵東西線→浦安，再搭巴士到園區，約 60–70 分。","B：東京站八重洲口有直達巴士，到園區（車次與時間請先查）。","C：計程車，約 ¥8,000–12,000（粗估）。最後手段，兩個人分攤。"],
+ park:true},
+{n:4,date:"12/18（五）",title:"原宿・澀谷・新宿",one:"上午明治神宮與原宿，中午到澀谷買寶可夢，日落前上澀谷天空，晚上在新宿吃飯。",
+ move:["御徒町→原宿：JR 山手線外回約 30 分，約 ¥210","原宿→澀谷：步行約 25 分或山手線 1 站","澀谷→新宿：山手線約 7 分","新宿→御徒町：山手線約 30 分，約 ¥210","全部用 IC，不用買票"],
+ stops:[
+ {t:"09:00",n:"御徒町出發",tr:"JR 山手線 → 原宿",note:"山手線是環狀線，搭外回或內回都能到，看哪個先來。"},
+ {t:"09:40",n:"明治神宮",tr:"原宿站步行 1 分",note:"免費。12 月 06:40 開、16:00 關。逛 1 小時足夠。御苑另收 ¥500。投賽錢帶硬幣。"},
+ {t:"11:00",n:"原宿竹下通",tr:"步行 5 分",note:"可麗餅、小吃。現在多數也接受無現金，但小攤仍有只收現金的。"},
+ {t:"12:30",n:"澀谷午餐",tr:"步行約 25 分，或山手線 1 站",note:"澀谷 Scramble Square、Hikarie 都有餐廳，排隊少的先選。"},
+ {t:"14:00",n:"寶可夢中心 澀谷（PARCO 6 樓）",tr:"車站步行約 5 分",note:"營業 10:00–21:00。買 Day 4 的皮卡丘代購。先看店內有沒有貨，沒有就請對方確認替代款。"},
+ {t:"15:20",n:"SHIBUYA SKY（日落場次）",tr:"站體直通",note:"日落約 16:30，建議訂 15:20 或 15:40 場。需帶護照原本與預約確認信，名字和護照號碼要一致。線上票 15:00 後入場 ¥3,400／人。網路賣完，櫃檯也買不到。"},
+ {t:"17:45",n:"前往新宿",tr:"山手線約 7 分",note:"沒訂到 SKY 的備案：改去東京都廳南展望室（免費，9:30–22:00，最後入室 21:30），晚上外牆有免費投影秀。休室日請看官方 X 公告。"},
+ {t:"18:30",n:"新宿晚餐",tr:"",note:"思い出横丁、歌舞伎町一帶。小店常只收現金，現金優先。"},
+ {t:"21:00",n:"回飯店",tr:"新宿 → 山手線 → 御徒町 約 30 分",note:"回去整理行李，明天要帶著走。"}
+ ],
+ prep:[
+  ["d4p1","SHIBUYA SKY 預約確認信＋護照原本"],
+  ["d4p2","寶可夢中心：皮卡丘款式截圖給店員看"],
+  ["d4p3","IC 餘額 ¥2,000 以上"],
+  ["d4p4","硬幣（神社賽錢）"],
+  ["d4p5","現金（新宿小店只收現金的機率高）"]
+ ],
+ back:["SHIBUYA SKY 沒訂到：改上東京都廳南展望室（免費）。","下雨：明治神宮改走室內，下午提早去澀谷 PARCO 與購物中心。"]},
+{n:5,date:"12/19（六）",title:"退房・上野・買伴手禮・回台灣",one:"10:00 退房，帶著行李逛上野，15:30 前往京成上野，搭 Skyliner 回成田，20:20 起飛。",
+ move:["飯店→京成上野：步行或 JR 上野，帶行李建議搭 JR 到上野再走 5 分","京成上野→成田：Skyliner 約 41 分，行李放車廂","機場：先辦登機、退稅，再過出境，最後逛免稅店","23:25 抵達桃園，入境大約 00:15（估）"],
+ stops:[
+ {t:"10:00",n:"退房",tr:"",note:"不寄放行李，直接帶著走。"},
+ {t:"10:30",n:"上野公園、阿美橫町",tr:"JR 御徒町→上野 ¥150",note:"阿美橫町買伴手禮、藥妝。軟糖代購在這裡買。多數小店只收現金。"},
+ {t:"13:00",n:"午餐",tr:"",note:"上野一帶。吃完往京成上野站走。"},
+ {t:"15:30",n:"京成上野站，搭 Skyliner",tr:"約 41 分・預約座位・4 張票的最後 2 張",note:"16:00 前上車。行李放車廂行李架。"},
+ {t:"17:15",n:"成田機場，辦登機、退稅",tr:"",note:"退稅需護照，單據收好。2026 年起退稅規則有改，以店家當場說明為準。"},
+ {t:"18:00",n:"出境後免稅店",tr:"",note:"買 MEVIUS 代購。兩人各帶 1 條（200 支）才不用申報。"},
+ {t:"20:20",n:"BR195 起飛",tr:"23:25 抵達桃園",note:"回家的交通請先想好。入境後走綠線或紅線（有帶菸酒超量者走紅線）。"}
+ ],
+ prep:[
+  ["d5p1","行李重量，伴手禮放進托運還是手提"],
+  ["d5p2","護照（退稅、免稅店都要）"],
+  ["d5p3","行動電源放手提行李，不能托運"],
+  ["d5p4","兩人各 1 條菸（若要買代購）"],
+  ["d5p5","23:25 抵達後回家的交通"]
+ ],
+ back:["Skyliner 停駛：改搭京成本線特急到機場，約 70–80 分，建議 15:00 就出發（時間為估計）。"]}
+];
+var GAPS=[
+ {g:"今天必做",items:[
+  ["g1","Visit Japan Web 填完，QR Code 截圖","入境審查與海關各一個 QR，兩人都要。"],
+  ["g2","確認 12/17 是去樂園還是海洋","頁面已備好兩種，在 Day 3 切換。"],
+  ["g3","SHIBUYA SKY 12/18 有沒有訂","兩週前 0 點開賣，現在大概還有剩。沒訂就趕快看 15:20 或 15:40 場，沒有就用都廳備案。"],
+  ["g4","Skyliner 票型與取得方式","共 4 張。確認是官方 e 票、樂天兌換券，還是其他。兌換券要護照到櫃檯換。"],
+  ["g5","旅平險、海外突發疾病","出發前投保，保單存手機。"],
+  ["g6","eSIM 安裝並測過","到日本前先確認啟用方式。"],
+  ["g7","現金分兩份，各 ¥50,000","兩個人分開放，避免一次遺失。"],
+  ["g8","信用卡海外刷卡開通，至少帶 2 張","快速通關、SHIBUYA SKY、新港中央廣場區只能用卡。"],
+  ["g9","Suica 放進 Apple 錢包，知道怎麼用現金儲值","我沒有逐一驗證現金儲值的方式，到日本先在車站機器試一次。"]
+ ]},
+ {g:"出發當天前",items:[
+  ["g10","07:55 起飛：幾點到機場、怎麼從楊梅過去","建議 05:00 前到。"],
+  ["g11","23:25 抵達後怎麼回楊梅","入境大約 00:15，先查末班車或預約接送。"],
+  ["g12","護照效期與影本","影本與電子檔分開存。"],
+  ["g13","飯店是否已預付，住宿稅是否現場收","若現場收，備 ¥ 數百到一千多（以訂房單為準）。"],
+  ["g14","TDR App 下載、登入、票券綁定","兩人票券放在同一個帳號。"],
+  ["g15","行動電源、充電線放手提行李","不能托運。"],
+  ["g16","12 月東京氣溫偏低，帶外套","Day 2 海邊風大。"]
+ ]},
+ {g:"代購相關",items:[
+  ["g17","皮卡丘吊飾：官方商品名、價格、對方要不要","先在寶可夢中心官網查，Day 4 前確認。"],
+  ["g18","軟糖、菸：數量與誰付款","代購頁填數量與單價，預算會自動加進去。"],
+  ["g19","菸：兩人各 1 條，回台灣前不要超過 200 支／人","超過要申報，未申報會被沒入並罰款。"]
+ ]}
+];
+/* ---------- 共用 UI ---------- */
+function ckHtml(id,text,sub){
+  return '<label class="ck"><input type="checkbox" data-ck="'+id+'"'+(S.c[id]?" checked":"")+'><span>'+esc(text)+(sub?'<small>'+esc(sub)+'</small>':"")+'</span></label>';
+}
+function pillHtml(it){var m=meth(it);return '<button class="pill '+m+'" data-pay="'+it.id+'" aria-label="付款方式：'+MLAB[m]+'，點一下切換">'+MLAB[m]+'</button>'}
+function spendTable(rows,showDay){
+  var h='<div class="scroll"><table class="tbl"><thead><tr><th>項目</th><th class="n">金額</th><th>付款</th></tr></thead><tbody>';
+  rows.forEach(function(it){
+    var a=amt(it);
+    if(a===0&&it.s===undefined)return;
+    if(a===0&&S.park!=="sea")return;
+    h+='<tr><td>'+(showDay?'<small>Day '+it.day+'</small>':"")+esc(it.n)+(it.note?'<small>'+esc(it.note)+'</small>':"")+(it.custom?'<button class="btn del" data-del="spend:'+it.id+'">刪除</button>':"")+'</td><td class="n">'+yen(a)+'</td><td>'+pillHtml(it)+'</td></tr>';
+  });
+  return h+'</tbody></table></div>';
+}
+var el=function(id){return document.getElementById(id)};
+var TABS=[["overview","總覽"],["day1","Day 1"],["day2","Day 2"],["day3","Day 3"],["day4","Day 4"],["day5","Day 5"],["sep"],["shopping","代購"],["budget","現金與付款"],["gaps","還缺什麼"]];
+var cur="overview";
+function tabsHtml(){
+  var h="";
+  TABS.forEach(function(t){
+    if(t[0]==="sep"){h+='<span class="sep"></span>';return}
+    h+='<button role="tab" data-go="'+t[0]+'" aria-selected="'+(t[0]===cur)+'">'+t[1]+'</button>';
+  });
+  el("tabs").innerHTML=h;
+}
+function progress(list){var d=0;list.forEach(function(x){if(S.c[x[0]])d++});return d+" / "+list.length}
+/* ---------- 各頁 ---------- */
+function vOverview(){
+  var s=sums(0),tot=0;
+  var h='<h2>先看這裡</h2><p class="lead">點上面 Day 1 到 Day 5 看每天的行程、交通、要準備的東西與花費。點行程那一列會展開細節。</p>';
+  h+='<div class="stats"><div class="panel stat"><small>預估現金支出</small><b>'+yen(s.cash+shopTotal())+'</b><small>'+twd(s.cash+shopTotal())+'</small></div><div class="panel stat"><small>你們帶的現金</small><b>¥100,000</b><small>各 ¥50,000</small></div><div class="panel stat"><small>預估只能刷卡</small><b>'+yen(s.card)+'</b><small>'+twd(s.card)+'</small></div></div>';
+  h+='<h3>每天一覽</h3><div class="grid5">';
+  DAYS.forEach(function(d){var q=sums(d.n);h+='<button class="daycard" data-go="day'+d.n+'"><span class="d">Day '+d.n+'・'+d.date+'</span><span class="t">'+d.title+'</span><span class="s">'+d.one+'</span><span class="s">現金 '+yen(q.cash)+'・卡 '+yen(q.card)+'</span></button>'});
+  h+='</div>';
+  h+='<h3>付款原則：現金優先</h3><div class="panel rule"><b>只能用卡或先付好</b><ul><li>迪士尼快速通關（園內 App）</li><li>SHIBUYA SKY 線上票</li><li>Skyliner 線上票</li><li>橫濱新港中央廣場區餐飲（公告只收無現金）</li></ul></div>';
+  h+='<div class="panel rule"><b>現金最划算或較常見</b><ul><li>阿美橫町、淺草仲見世、思い出横丁等小店</li><li>神社賽錢、投幣置物櫃、自動販賣機（要硬幣）</li><li>IC 卡儲值、迪士尼園內餐點與周邊</li></ul></div>';
+  h+='<div class="panel rule"><b>在「現金與付款」頁</b><br>每一筆花費的付款方式，點一下就能在「現金／信用卡／已付」之間切換，剩餘現金會同步變動。</div>';
+  var all=[];DAYS.forEach(function(d){all=all.concat(d.prep)});
+  h+='<h3>全程要帶的東西（共 '+progress(all)+' 已勾）</h3><div class="panel box">';
+  [["QR Code 與證件",[["o1","護照（原本）"],["o2","Visit Japan Web 入境 QR（截圖）"],["o3","登機證、訂位代號"],["o4","Skyliner 票券 QR 或兌換憑證"],["o5","TDR 票券 QR（迪士尼）"],["o6","SHIBUYA SKY 預約確認信"],["o7","旅平險保單、飯店訂房確認"]]],
+   ["錢與卡",[["o8","日圓現金 ¥100,000（兩人分開放）"],["o9","信用卡 2 張以上，海外刷卡已開通"],["o10","硬幣（賽錢、置物櫃、販賣機）"],["o11","Suica（Apple 錢包）"]]],
+   ["手機與電源",[["o12","eSIM"],["o13","行動電源、充電線、轉接頭"]]]
+  ].forEach(function(g){h+='<b>'+g[0]+'</b>';g[1].forEach(function(x){h+=ckHtml(x[0],x[1])})});
+  h+='</div>';
+  return h;
+}
+function vDay(n){
+  var d=DAYS[n-1],q=sums(n);
+  var h='<h2>Day '+d.n+'・'+d.date+'</h2><p class="lead"><b>'+d.title+'</b><br>'+d.one+'</p>';
+  if(d.park){
+    h+='<div class="bar"><span><b>今天去哪個園？</b></span><span class="seg" role="group" aria-label="園區"><button data-park="land" aria-pressed="'+(S.park==="land")+'">樂園</button><button data-park="sea" aria-pressed="'+(S.park==="sea")+'">海洋</button></span></div>';
+    h+=parkBox();
+  }
+  h+='<div class="bar"><h3 style="margin:0">行程（點開看細節）</h3><button data-toggle="all">全部展開／收合</button></div>';
+  var extra=(CU().stops[n]||[]).map(function(x){return {t:x.t,n:x.n,tr:"自己新增",note:x.note||"（無備註）",cid:x.id}});
+  var list=d.stops.concat(extra).map(function(x,i){x.i=i;return x});
+  list.sort(function(a,b){var ka=a.t||"99:99",kb=b.t||"99:99";return ka<kb?-1:ka>kb?1:a.i-b.i});
+  list.forEach(function(s){
+    h+='<details class="stop"><summary><span class="tm">'+(s.t||"—")+'</span><span><span class="nm">'+esc(s.n)+'</span>'+(s.tr?'<span class="tr">'+esc(s.tr)+'</span>':'')+'</span></summary><div class="body"><p>'+esc(s.note)+'</p>'+(s.cid?'<button class="btn del" data-del="stop:'+n+':'+s.cid+'">刪除這個行程</button>':'')+'</div></details>';
+  });
+  h+='<details class="addf panel"><summary>＋ 新增行程</summary><div class="fg"><label class="f">時間<input type="time" id="nt"></label><label class="f">名稱<input type="text" id="nn" placeholder="例：買藥妝"></label><label class="f">備註<input type="text" id="nm" placeholder="選填"></label><button class="btn" data-add="stop:'+n+'">加入</button></div></details>';
+  h+='<h3>交通重點</h3><div class="panel box"><ul>'+d.move.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div>';
+  h+='<h3>今天要準備（'+progress(d.prep)+'）</h3><div class="panel box">'+d.prep.map(function(x){return ckHtml(x[0],x[1])}).join("")+'</div>';
+  h+='<h3>今日花費・現金 '+yen(q.cash)+'・信用卡 '+yen(q.card)+(q.paid?'・已付 '+yen(q.paid):'')+'</h3><div class="panel box">'+spendTable(allB().filter(function(it){return it.day===n}),false)+'<p class="note">金額為兩人合計的估計，點付款標籤可切換。</p>'+spendForm(n)+'</div>';
+  var sh=allShop().filter(function(s){return s.day===n});
+  if(sh.length){h+='<h3>今天要買的代購</h3><div class="panel box">'+sh.map(function(s){return ckHtml("sb_"+s.id,s.n,s.where)}).join("")+'</div>'}
+  h+='<h3>備案</h3><div class="warnbox"><ul style="margin:0;padding-left:20px">'+d.back.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div>';
+  return h;
+}
+function spendForm(n){
+  var dsel=n?"":'<label class="f">哪一天<select id="ed">'+[1,2,3,4,5].map(function(d){return '<option value="'+d+'">Day '+d+'</option>'}).join("")+'</select></label>';
+  return '<details class="addf"><summary>＋ 新增花費</summary><div class="fg">'+dsel+'<label class="f">項目<input type="text" id="en" placeholder="例：咖啡"></label><label class="f">金額（¥，2 人合計）<input type="number" min="0" inputmode="numeric" id="ea"></label><label class="f">付款<select id="em"><option value="cash">現金</option><option value="card">信用卡</option><option value="paid">已付</option></select></label><button class="btn" data-add="spend:'+n+'">加入</button></div></details>';
+}
+function parkBox(){
+  if(S.park==="land"){
+    return '<div class="panel box"><b>樂園：推薦快速通關（兩人合計約 ¥11,000）</b><ul><li>美女與野獸「魅惑的故事」¥2,500／人，最熱門，最先買</li><li>大雷山（Big Thunder Mountain）¥1,500／人</li><li>小熊維尼獵蜜記 ¥1,500／人</li><li>選配：聖誕遊行 Toys Wondrous Christmas! 席位 ¥3,500／人</li></ul><p class="note">另有怪獸電力公司 ¥1,000、鬼屋 ¥1,000（到 2027/1/7）、大眼蛙雷神山、貝克斯等，以 App 當天為準。價格來自整理網站，入園後以 App 顯示為準。</p></div>';
+  }
+  return '<div class="panel box"><b>海洋：推薦快速通關（兩人合計約 ¥13,000）</b><ul><li>翱翔（Soaring）¥2,500／人</li><li>冰雪奇緣冒險旅程 ¥2,500／人</li><li>驚魂古塔（Tower of Terror）¥1,500／人</li><li>另有印第安納瓊斯 ¥1,500（11/30 起）、地心探險 ¥2,000、玩具總動員瘋狂遊戲屋 ¥2,000</li></ul><p class="note">海洋要搭 Resort Line，單程 ¥300／人，預算已加進去。價格以 App 當天顯示為準。</p></div>';
+}
+function vShop(){
+  var h='<h2>代購清單</h2><p class="lead">填單價與數量，預算會自動加進「現金與付款」。勾「已買」代表買好了。</p>';
+  allShop().forEach(function(s){
+    var p=S.p[s.id]===undefined?"":S.p[s.id], q=S.q[s.id]===undefined?s.q:S.q[s.id], w=S.w[s.id]||"";
+    h+='<div class="panel shop"><h4>'+esc(s.n)+(s.custom?' <button class="btn del" data-del="shop:'+s.id+'">刪除</button>':'')+'</h4><div class="note">買哪裡：'+esc(s.where)+'</div><div class="note">付款：'+s.pay+'</div><p style="margin:8px 0 0">'+esc(s.note)+'</p>'+
+    '<div class="row"><label class="f">單價（¥）<input type="number" min="0" inputmode="numeric" data-p="'+s.id+'" value="'+p+'"></label><label class="f">數量<input type="number" min="0" inputmode="numeric" data-q="'+s.id+'" value="'+q+'"></label><label class="f">幫誰買<input type="text" data-w="'+s.id+'" value="'+esc(w)+'"></label><label class="done"><input type="checkbox" data-b="'+s.id+'"'+(S.b[s.id]?" checked":"")+'>已買</label></div>'+
+    '<div class="note">小計 <b>'+yen((+p||0)*(+q||0))+'</b>'+((+p)?'（'+twd((+p)*(+q))+'）':'・尚未填單價，不計入預算')+'</div></div>';
+  });
+  h+='<div class="panel rule"><b>代購合計（先墊，現金）</b>：'+yen(shopTotal())+'</div>';
+  h+='<details class="addf panel"><summary>＋ 新增代購</summary><div class="fg"><label class="f">商品名<input type="text" id="sn" placeholder="例：藥妝"></label><label class="f">單價（¥）<input type="number" min="0" inputmode="numeric" id="sp"></label><label class="f">數量<input type="number" min="1" inputmode="numeric" id="sq" value="1"></label><label class="f">買哪裡<input type="text" id="sw" placeholder="選填"></label><button class="btn" data-add="shop">加入</button></div></details>';
+  return h;
+}
+function vBudget(){
+  var s=sums(0),shop=shopTotal(),cash=s.cash+shop,left=100000-cash,pct=Math.min(100,cash/1000);
+  var h='<h2>現金與付款</h2><p class="lead">兩人合計 ¥100,000（各 ¥50,000）。現金優先，只能刷卡的先扣掉。</p>';
+  h+='<div class="stats"><div class="panel stat"><small>預估現金支出</small><b>'+yen(cash)+'</b><small>'+twd(cash)+'</small></div><div class="panel stat"><small>剩餘現金</small><b style="color:'+(left<0?'#c0392b':'var(--cash)')+'">'+yen(left)+'</b><small>'+twd(left)+'</small></div><div class="panel stat"><small>信用卡預估</small><b>'+yen(s.card)+'</b><small>'+twd(s.card)+'</small></div></div>';
+  h+='<div class="meter" aria-hidden="true"><i class="'+(left<0?'over':'')+'" style="width:'+pct+'%"></i></div>';
+  h+='<p class="note">剩餘現金建議留 ¥10,000 當預備金。'+(left<10000?'<b style="color:#c0392b"> 目前低於預備金，請調整付款方式或刪減選配項目。</b>':'目前高於預備金。')+' 匯率以 NT$0.21／¥ 粗估，出發前請看當日牌價。</p>';
+  h+='<div class="bar"><span><b>Day 3 去的園區</b></span><span class="seg"><button data-park="land" aria-pressed="'+(S.park==="land")+'">樂園</button><button data-park="sea" aria-pressed="'+(S.park==="sea")+'">海洋</button></span></div>';
+  h+='<h3>每天現金</h3><div class="panel box"><div class="scroll"><table class="tbl"><thead><tr><th>日</th><th class="n">現金</th><th class="n">信用卡</th><th class="n">已付</th></tr></thead><tbody>';
+  DAYS.forEach(function(d){var q=sums(d.n);h+='<tr><td>Day '+d.n+'</td><td class="n">'+yen(q.cash)+'</td><td class="n">'+yen(q.card)+'</td><td class="n">'+yen(q.paid)+'</td></tr>'});
+  h+='<tr><td>代購（先墊）</td><td class="n">'+yen(shop)+'</td><td class="n">—</td><td class="n">—</td></tr><tr class="tot"><td>合計</td><td class="n">'+yen(cash)+'</td><td class="n">'+yen(s.card)+'</td><td class="n">'+yen(s.paid)+'</td></tr></tbody></table></div></div>';
+  h+='<h3>全部項目，點付款標籤切換</h3><div class="panel box">'+spendTable(allB(),true)+spendForm(0)+'</div>';
+  h+='<div class="warnbox"><b>注意</b><ul style="margin:4px 0 0;padding-left:20px"><li>餐費、伴手禮都是粗估，實際依消費而定。</li><li>快速通關在園內 App 買，只收信用卡；現場有人服務的櫃檯收現金，但名額少，不要依賴。</li><li>兩人現金分開放，其中一人不夠時再互相調度。</li></ul></div>';
+  return h;
+}
+function vGaps(){
+  var all=[];GAPS.forEach(function(g){all=all.concat(g.items)});
+  var h='<h2>還缺什麼</h2><p class="lead">已完成 '+progress(all)+'。逐項點勾，勾完就能出發。</p>';
+  GAPS.forEach(function(g){h+='<h3>'+g.g+'</h3><div class="panel box">'+g.items.map(function(x){return ckHtml(x[0],x[1],x[2])}).join("")+'</div>'});
+  return h;
+}
+function render(){
+  tabsHtml();
+  var v=cur,h="";
+  if(v==="overview")h=vOverview();
+  else if(/^day[1-5]$/.test(v))h=vDay(+v.slice(3));
+  else if(v==="shopping")h=vShop();
+  else if(v==="budget")h=vBudget();
+  else if(v==="gaps")h=vGaps();
+  el("view").innerHTML=h;
+}
+function go(v){cur=v;try{history.replaceState(null,"","#"+v)}catch(e){location.hash=v}render();window.scrollTo(0,0)}
+document.addEventListener("click",function(e){
+  var t=e.target.closest("[data-go],[data-pay],[data-park],[data-toggle],[data-add],[data-del]");
+  if(!t)return;
+  if(t.dataset.go){go(t.dataset.go)}
+  else if(t.dataset.pay){var it=allB().filter(function(x){return x.id===t.dataset.pay})[0];S.m[it.id]=MNEXT[meth(it)];save();var y=window.scrollY;render();window.scrollTo(0,y)}
+  else if(t.dataset.park){S.park=t.dataset.park;save();var y2=window.scrollY;render();window.scrollTo(0,y2)}
+  else if(t.dataset.add){addItem(t.dataset.add)}
+  else if(t.dataset.del){delItem(t.dataset.del)}
+  else if(t.dataset.toggle){var ds=document.querySelectorAll("details.stop");var anyClosed=Array.prototype.some.call(ds,function(d){return !d.open});Array.prototype.forEach.call(ds,function(d){d.open=anyClosed})}
+});
+document.addEventListener("change",function(e){
+  var t=e.target;
+  if(t.dataset.ck){S.c[t.dataset.ck]=t.checked;save();var y=window.scrollY;render();window.scrollTo(0,y)}
+  else if(t.dataset.b){S.b[t.dataset.b]=t.checked;S.c["sb_"+t.dataset.b]=t.checked;save()}
+  else if(t.dataset.p){S.p[t.dataset.p]=t.value;save();var y3=window.scrollY;render();window.scrollTo(0,y3)}
+  else if(t.dataset.q){S.q[t.dataset.q]=t.value;save();var y4=window.scrollY;render();window.scrollTo(0,y4)}
+  else if(t.dataset.w){S.w[t.dataset.w]=t.value;save()}
+});
+function val(id){var x=document.getElementById(id);return x?x.value.trim():""}
+function addItem(k){
+  var c=CU(),a=k.split(":"),y=window.scrollY,id=String(Date.now());
+  if(a[0]==="stop"){var nm=val("nn");if(!nm)return;var n=a[1];(c.stops[n]=c.stops[n]||[]).push({id:"cs"+id,t:val("nt"),n:nm,note:val("nm")})}
+  else if(a[0]==="spend"){var nm2=val("en"),am=+val("ea");if(!nm2||!(am>0))return;var day=+a[1]||+val("ed")||1;c.spend.push({id:"cx"+id,day:day,n:nm2,a:am,m:val("em")||"cash",note:"自己新增",custom:true})}
+  else if(a[0]==="shop"){var nm3=val("sn");if(!nm3)return;c.shop.push({id:"cp"+id,n:nm3,where:val("sw")||"未填",pay:"現金",q:+val("sq")||1,note:"自己新增",day:0,custom:true});S.p["cp"+id]=val("sp")}
+  save();render();window.scrollTo(0,y);
+}
+function delItem(k){
+  var c=CU(),a=k.split(":"),y=window.scrollY;
+  if(a[0]==="stop"){c.stops[a[1]]=(c.stops[a[1]]||[]).filter(function(x){return x.id!==a[2]})}
+  else if(a[0]==="spend"){c.spend=c.spend.filter(function(x){return x.id!==a[1]})}
+  else if(a[0]==="shop"){c.shop=c.shop.filter(function(x){return x.id!==a[1]})}
+  save();render();window.scrollTo(0,y);
+}
+function fromHash(){var h=(location.hash||"").slice(1);var ok=TABS.some(function(t){return t[0]===h&&h!=="sep"});cur=ok?h:"overview";render()}
+window.addEventListener("hashchange",fromHash);
+fromHash();
+})();
+</script>
+</body>
+</html>

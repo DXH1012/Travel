@@ -40,7 +40,7 @@ nav.tabs .sep{flex:0 0 1px;background:var(--line);margin:4px 2px}
 main{padding:16px 0 calc(80px + env(safe-area-inset-bottom))}
 </style>
 <header class="top"><div class="wrap">
-  <div class="brand"><h1>東京 5 天 4 夜（2 人）</h1><span class="sub">12/15 – 12/19・上野 APA 飯店</span><button class="leftchip" id="leftchip" data-go="budget" aria-label="現金剩餘，點開現金與付款"></button></div>
+  <div class="brand"><h1>東京 5 天 4 夜（2 人）</h1><span class="sub">12/15 – 12/19・上野 APA 飯店</span><button class="leftchip" id="leftchip" data-go="budget" aria-label="現金剩餘，點開花費"></button></div>
   <nav class="tabs" id="tabs" role="tablist" aria-label="分頁"></nav>
 </div></header>
 <main class="wrap" id="view"></main>
@@ -117,6 +117,35 @@ label.ck small{display:block;color:var(--muted);text-decoration:none}
 .shop .done input{width:22px;height:22px;accent-color:var(--accent)}
 .note{color:var(--muted);font-size:14px}
 a{color:var(--accent)}
+.ibadge{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px;color:#fff;flex:0 0 auto}
+.cchip{position:relative;display:inline-flex;gap:5px;align-items:center;padding:4px 10px;border-radius:999px;border:1.5px solid var(--cc,#888);background:#fff;font-size:13px;font-weight:700;white-space:nowrap;min-height:36px;color:var(--ink)}
+.cchip svg{color:var(--cc,#888)}
+.cchip select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}
+.cu{flex-wrap:wrap}
+.cu label.ck{flex:1 1 55%;min-width:0}
+.sugtxt{flex:1 1 55%}.sugtxt small{display:block;color:var(--muted)}
+small.bad,.bad{color:#c0392b}
+.ccards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:12px 0}
+.ccard{position:relative;display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;text-align:left;padding:10px 12px 14px;border-radius:12px;border:1px solid var(--line);border-left:5px solid var(--cc);background:#fff}
+.ccard .cn small{display:block;color:var(--muted);font-size:12px;line-height:1.3}
+.ccard .cp{font-weight:700;font-variant-numeric:tabular-nums}
+.ccard .cbar{position:absolute;left:12px;right:12px;bottom:6px;height:5px;border-radius:3px;background:#e9ecf0;overflow:hidden}
+.ccard .cbar i{display:block;height:100%;background:var(--cc)}
+.csec{scroll-margin-top:120px;margin:14px 0;padding:12px 14px;border:1px solid var(--line);border-left:6px solid var(--cc);border-radius:12px;background:#fff;background:color-mix(in srgb,var(--cc) 7%,#fff)}
+.chead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.chead .ctitle{flex:1;min-width:0}.chead .ctitle b{font-size:17px}.chead .ctitle small{display:block;color:var(--muted);font-size:13px}
+.cprog{font-weight:700;font-variant-numeric:tabular-nums}
+.nested{margin:10px 0 0 8px}.nlabel{font-size:13px;color:var(--muted);font-weight:700}
+.prepgrp{margin:8px 0;background:#fff;border:1px dashed var(--line);border-radius:10px;padding:6px 10px}
+.prepgrp>summary{cursor:pointer;font-weight:700;color:var(--muted);min-height:36px;display:flex;align-items:center}
+.mgrow{border-top:1px solid var(--line);padding:10px 0}
+.mghead{display:flex;align-items:center;gap:10px}.mghead b{flex:1}
+.bagsum{display:block;width:100%;text-align:left}.bagsum small{display:block;color:var(--muted)}
+.split{display:flex;height:16px;border-radius:8px;overflow:hidden;background:#e9ecf0}
+.split i.c,.dot.c{background:var(--cash)}.split i.d,.dot.d{background:var(--card)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:14px}
+.meter i{background:var(--cash)}
 html{-webkit-text-size-adjust:100%}
 *{-webkit-tap-highlight-color:transparent}
 button,summary,label{touch-action:manipulation}
@@ -186,7 +215,7 @@ details.addf>summary{cursor:pointer;font-weight:700;color:var(--accent);min-heig
 (function(){
 "use strict";
 var RATE=0.21;
-var S={c:{},m:{},park:"land",p:{},q:{},w:{},b:{},act:{}};
+var S={c:{},m:{},park:"land",p:{},q:{},w:{},b:{},act:{},pb:{},ph:"dep"};
 try{var raw=localStorage.getItem("tokyo-trip-v1");if(raw){var o=JSON.parse(raw);for(var k in o){S[k]=o[k]}}}catch(e){}
 function save(){try{localStorage.setItem("tokyo-trip-v1",JSON.stringify(S))}catch(e){}}
 function yen(n){return "¥"+Math.round(n).toLocaleString("en-US")}
@@ -231,7 +260,7 @@ var SHOP=[
  {id:"s3",n:"MEVIUS EXTRA LIGHTS「2 CARTONS」2 條（共 400 支）",where:"Day 5・成田機場出境後免稅店",pay:"現金",q:2,
   note:"台灣成年人免稅額度每人 200 支（1 條）。兩人各帶 1 條就不用申報，超過要走紅線申報課稅，沒申報會被沒入並罰款。限自用不得轉售。成田免稅店有沒有貨未確認。",day:5}
 ];
-function CU(){if(!S.cu)S.cu={shop:[],spend:[],stops:{}};if(!S.cu.shop)S.cu.shop=[];if(!S.cu.spend)S.cu.spend=[];if(!S.cu.stops)S.cu.stops={};if(!S.cu.prep)S.cu.prep={};if(!S.cu.bag)S.cu.bag={};return S.cu}
+function CU(){if(!S.cu)S.cu={shop:[],spend:[],stops:{}};if(!S.cu.shop)S.cu.shop=[];if(!S.cu.spend)S.cu.spend=[];if(!S.cu.stops)S.cu.stops={};if(!S.cu.prep)S.cu.prep={};if(!S.cu.bag)S.cu.bag={};if(!S.cu.ct)seedBags();return S.cu}
 function allB(){return B.concat(CU().spend)}
 function allShop(){return SHOP.concat(CU().shop)}
 function amt(it){return (S.park==="sea"&&it.s!==undefined)?it.s:it.a}
@@ -406,7 +435,7 @@ function spendTable(rows,showDay){
   return h+'</tbody></table></div>';
 }
 var el=function(id){return document.getElementById(id)};
-var TABS=[["overview","總覽"],["day1","Day 1"],["day2","Day 2"],["day3","Day 3"],["day4","Day 4"],["day5","Day 5"],["sep"],["shopping","代購"],["budget","現金與付款"],["gaps","還缺什麼"],["luggage","行李箱"]];
+var TABS=[["overview","總覽"],["bags","行囊"],["budget","花費"],["sep"],["day1","Day 1"],["day2","Day 2"],["day3","Day 3"],["day4","Day 4"],["day5","Day 5"],["sep"],["shopping","代購"],["gaps","還缺什麼"]];
 var cur="overview";
 function tabsHtml(){
   var h="";
@@ -422,18 +451,16 @@ function vOverview(){
   var s=sums(0),tot=0;
   var h='<h2>先看這裡</h2><p class="lead">點上面 Day 1 到 Day 5 看每天的行程、交通、要準備的東西與花費。點行程那一列會展開細節。</p>';
   h+=moneyBlock(true);
+  h+=bagSummary();
   h+='<h3>每天一覽</h3><div class="grid5">';
   DAYS.forEach(function(d){var q=sums(d.n);h+='<button class="daycard" data-go="day'+d.n+'"><span class="d">Day '+d.n+'・'+d.date+'</span><span class="t">'+d.title+'</span><span class="s">'+d.one+'</span><span class="s">現金 '+yen(q.cash)+'・卡 '+yen(q.card)+'</span></button>'});
   h+='</div>';
   h+='<h3>付款原則：現金優先</h3><div class="panel rule tk"><b>只能用卡或先付好</b><ul><li>迪士尼快速通關（園內 App）</li><li>SHIBUYA SKY 線上票</li><li>Skyliner 線上票</li><li>橫濱新港中央廣場區餐飲（公告只收無現金）</li></ul></div>';
   h+='<div class="panel rule tg"><b>現金最划算或較常見</b><ul><li>阿美橫町、淺草仲見世、思い出横丁等小店</li><li>神社賽錢、投幣置物櫃、自動販賣機（要硬幣）</li><li>IC 卡儲值、迪士尼園內餐點與周邊</li></ul></div>';
-  h+='<div class="panel rule tb"><b>在「現金與付款」頁填實際花費</b><br>每一列填「實際」金額，上方的已花與剩下會即時更新。付款方式點一下可切換「現金／信用卡／已付」。</div>';
+  h+='<div class="panel rule tb"><b>在「花費」頁填實際花費</b><br>每一列填「實際」金額，上方的已花與剩下會即時更新。付款方式點一下可切換「現金／信用卡／已付」。</div>';
   var all=[];DAYS.forEach(function(d){all=all.concat(d.prep)});
   h+='<h3>全程要帶的東西</h3><div class="panel box ty">';
-  [["QR Code 與證件",[["o1","護照（原本）"],["o2","Visit Japan Web 入境 QR（截圖）"],["o3","登機證、訂位代號"],["o4","Skyliner 票券 QR 或兌換憑證"],["o5","TDR 票券 QR（迪士尼）"],["o6","SHIBUYA SKY 預約確認信"],["o7","旅平險保單、飯店訂房確認"]]],
-   ["錢與卡",[["o8","日圓現金 ¥100,000（兩人分開放）"],["o9","信用卡 2 張以上，海外刷卡已開通"],["o10","硬幣（賽錢、置物櫃、販賣機）"],["o11","Suica（Apple 錢包）"]]],
-   ["手機與電源",[["o12","eSIM"],["o13","行動電源、充電線、轉接頭"]]]
-  ].forEach(function(g){h+='<b>'+g[0]+'</b>';g[1].forEach(function(x){h+=ckHtml(x[0],x[1])})});
+  OG.forEach(function(g){h+='<b>'+g[0]+'</b>';g[1].forEach(function(x){h+=ckRow(x[0],x[1],"")})});
   h+='<b>我自己加的</b>'+prepCustom("all");
   h+='</div>';
   return h;
@@ -454,7 +481,7 @@ function vDay(n){
   });
   h+='<details class="addf panel"><summary>＋ 新增行程</summary><div class="fg"><label class="f">時間<input type="time" id="nt" value="12:00"></label><label class="f">名稱<input type="text" id="nn" placeholder="例：買藥妝"></label><label class="f">備註<input type="text" id="nm" placeholder="選填"></label><button class="btn" data-add="stop:'+n+'">加入</button></div></details>';
   h+='<h3>交通重點</h3><div class="panel box tg"><ul>'+d.move.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div>';
-  h+='<h3>今天要準備（'+progress(d.prep.concat(prepList(n)))+'）</h3><div class="panel box ty">'+d.prep.map(function(x){return ckHtml(x[0],x[1])}).join("")+prepCustom(n)+'</div>';
+  h+='<h3>今天要準備（'+progress(d.prep.concat(prepList(n)))+'）</h3><div class="panel box ty">'+d.prep.map(function(x){return ckRow(x[0],x[1],"")}).join("")+prepCustom(n)+'</div>';
   h+='<h3>今日花費・現金 '+yen(q.cash)+'・信用卡 '+yen(q.card)+(q.paid?'・已付 '+yen(q.paid):'')+'・實際現金 '+yen(actDay(n))+'</h3><div class="panel box tp">'+spendTable(allB().filter(function(it){return it.day===n}),false)+'<p class="note">金額為兩人合計的估計，點付款標籤可切換。</p>'+spendForm(n)+'</div>';
   var sh=allShop().filter(function(s){return s.day===n});
   if(sh.length){h+='<h3>今天要買的代購</h3><div class="panel box tk">'+sh.map(function(s){return ckHtml("sb_"+s.id,s.n,s.where)}).join("")+'</div>'}
@@ -467,22 +494,187 @@ function tmin(t){var m=/^\s*(\d{1,2})\s*[:：]\s*(\d{2})/.exec(t||"");return m?(
 function prepList(key){return (CU().prep[key]||[]).map(function(x){return ["cp_"+x.id,x.t]})}
 function prepCustom(key){
   var l=CU().prep[key]||[];
-  var h=l.map(function(x){return '<div class="cu">'+ckHtml("cp_"+x.id,x.t)+'<button class="btn del" data-del="prep:'+key+':'+x.id+'">刪除</button></div>'}).join("");
-  return h+'<details class="addf"><summary>＋ 新增要帶的東西</summary><div class="fg"><label class="f">名稱<input type="text" id="pn" placeholder="例：變壓器"></label><button class="btn" data-add="prep:'+key+'">加入</button></div></details>';
+  var h=l.map(function(x){return ckRow("cp_"+x.id,x.t,"","prep:"+key+":"+x.id)}).join("");
+  var opts=CTs().map(function(c){return '<option value="'+c.id+'"'+(c.kind==="carry"?" selected":"")+'>'+esc(c.n)+'</option>'}).join("");
+  return h+'<details class="addf"><summary>＋ 新增要帶的東西</summary><div class="fg"><label class="f">名稱<input type="text" id="pn" placeholder="例：變壓器"></label><label class="f">放在哪個行囊<select id="pc">'+opts+'</select></label><button class="btn" data-add="prep:'+key+'">加入</button></div></details>';
 }
-var BAGS=[["b1","藍色 24L"],["b2","銀色 24L"],["b3","銀色小的 20L"]];
-function vBag(){
-  var tot=0,okn=0;
-  BAGS.forEach(function(b){var l=CU().bag[b[0]]||[];tot+=l.length;l.forEach(function(x){if(x.ok)okn++})});
-  var h='<h2>行李箱分配</h2><p class="lead">每個箱子自己新增要放的東西，放好就勾起來。全部 '+okn+' / '+tot+' 已放好。</p>';
-  BAGS.forEach(function(b,bi){
-    var l=CU().bag[b[0]]||[],ok=l.filter(function(x){return x.ok}).length;
-    h+='<h3>'+b[1]+'（'+ok+' / '+l.length+'）</h3><div class="panel box '+["tb","tg","ty"][bi]+'">';
-    if(!l.length)h+='<p class="note">還沒有東西，從下面新增。</p>';
-    l.forEach(function(x){h+='<div class="cu"><label class="ck"><input type="checkbox" data-bag="'+b[0]+':'+x.id+'"'+(x.ok?" checked":"")+'><span>'+esc(x.t)+'</span></label><button class="btn del" data-del="bag:'+b[0]+':'+x.id+'">刪除</button></div>'});
-    h+='<div class="fg"><label class="f">新增物品<input type="text" id="bn_'+b[0]+'" placeholder="例：衣服 5 件"></label><button class="btn" data-add="bag:'+b[0]+'">加入</button></div></div>';
+var OG=[["QR Code 與證件",[["o1","護照（原本）"],["o2","Visit Japan Web 入境 QR（截圖）"],["o3","登機證、訂位代號"],["o4","Skyliner 票券 QR 或兌換憑證"],["o5","TDR 票券 QR（迪士尼）"],["o6","SHIBUYA SKY 預約確認信"],["o7","旅平險保單、飯店訂房確認"]]],
+   ["錢與卡",[["o8","日圓現金 ¥100,000（兩人分開放）"],["o9","信用卡 2 張以上，海外刷卡已開通"],["o10","硬幣（賽錢、置物櫃、販賣機）"],["o11","Suica（Apple 錢包）"]]],
+   ["手機與電源",[["o12","eSIM"],["o13","行動電源、充電線、轉接頭"]]]
+  ];
+/* ---------- 行囊（行李箱＋隨身包）主檔與物品 ---------- */
+var ICONS={
+ suitcase:{n:"行李箱",p:'<rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M9 11v6M15 11v6"/>'},
+ carryon:{n:"登機箱",p:'<rect x="6" y="8" width="12" height="11" rx="2"/><path d="M10 8V5h4v3M9 19v2M15 19v2M10 12v4M14 12v4"/>'},
+ backpack:{n:"後背包",p:'<path d="M9 6a3 3 0 0 1 6 0"/><rect x="5" y="6" width="14" height="15" rx="4"/><path d="M9 13h6M9 17h6"/>'},
+ tote:{n:"手提袋",p:'<path d="M5 9h14l-1 11H6z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/>'},
+ duffel:{n:"旅行袋",p:'<rect x="3" y="9" width="18" height="10" rx="4"/><path d="M8 9a4 4 0 0 1 8 0"/>'},
+ box:{n:"收納盒",p:'<path d="M4 8l8-4 8 4v9l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v9"/>'}
+};
+var COLORS=[["#2f6fd6","藍"],["#7a8594","銀"],["#98a2b0","淺銀"],["#222222","黑"],["#d0443f","紅"],["#2e8b57","綠"],["#e08a1e","橘"],["#8a5cd6","紫"]];
+function iconSvg(k,size){var i=ICONS[k]||ICONS.suitcase;return '<svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+i.p+'</svg>'}
+function badge(c,size){return '<span class="ibadge" style="background:'+c.color+'">'+iconSvg(c.icon,size||20)+'</span>'}
+function seedBags(){
+  var c=S.cu,n=0;
+  c.ct=[
+   {id:"c_blue",n:"大藍",icon:"suitcase",color:"#2f6fd6",spec:"24L・主要衣物",kind:"bag",par:{dep:"",ret:""}},
+   {id:"c_silver",n:"大銀",icon:"suitcase",color:"#7a8594",spec:"24L・裡面放小銀",kind:"bag",par:{dep:"",ret:""}},
+   {id:"c_small",n:"小銀",icon:"carryon",color:"#98a2b0",spec:"20L・塞輕的東西，出發前放進大銀",kind:"bag",par:{dep:"c_silver",ret:""}},
+   {id:"c_carry",n:"隨身包",icon:"backpack",color:"#222222",spec:"黑色後背包",kind:"carry",par:{dep:"",ret:""}}
+  ];
+  c.it=[];
+  function add(cid,names,rule){names.forEach(function(nm){n++;c.it.push({id:"i"+n,n:nm,bag:{dep:cid,ret:cid},ok:{dep:false,ret:false},rule:(rule&&rule[nm])||""})})}
+  add("c_blue",["換洗衣一套","襪子 4 雙","內褲 4 套","化妝品","護手霜","刮鬍刀","雨傘","止痛藥"],{"化妝品":"liquid","護手霜":"liquid","刮鬍刀":"blade"});
+  add("c_small",["圍巾","真空收納袋","環保袋"]);
+  add("c_carry",["護照","錢包","手機","鑰匙","行動電源","Insta360","Insta360 備用電池","充電線（Type-C、Lightning）","AirPods","隱形眼鏡","人工淚液","口罩","帽子"],{"行動電源":"battery","Insta360 備用電池":"battery"});
+  var mp={b1:"c_blue",b2:"c_silver",b3:"c_small"};
+  if(c.bag){for(var k in mp){(c.bag[k]||[]).forEach(function(x){n++;c.it.push({id:"m"+n,n:x.t,bag:{dep:mp[k],ret:mp[k]},ok:{dep:!!x.ok,ret:false},rule:""})})}}
+}
+function CTs(){CU();return S.cu.ct}
+function ITs(){CU();return S.cu.it}
+function ctOf(id){var l=CTs();for(var i=0;i<l.length;i++)if(l[i].id===id)return l[i];return null}
+function ph(){return S.ph==="ret"?"ret":"dep"}
+function itemsIn(cid,p){return ITs().filter(function(x){return x.bag[p]===cid})}
+function activeItems(p){return ITs().filter(function(x){return x.bag[p]&&x.bag[p]!=="-"})}
+function unassignedItems(p){return activeItems(p).filter(function(x){return !ctOf(x.bag[p])})}
+function prog(list,p){var d=0;list.forEach(function(x){if(x.ok[p])d++});return d+" / "+list.length}
+function carryId(){var l=CTs();for(var i=0;i<l.length;i++)if(l[i].kind==="carry")return l[i].id;return l.length?l[0].id:""}
+function prepCont(id){var c=S.pb[id]||carryId();return ctOf(c)?c:""}
+function allPrep(){
+  var L=[];
+  OG.forEach(function(g){g[1].forEach(function(x){L.push({id:x[0],t:x[1],src:"全程"})})});
+  (CU().prep.all||[]).forEach(function(x){L.push({id:"cp_"+x.id,t:x.t,src:"全程"})});
+  DAYS.forEach(function(d){
+    d.prep.forEach(function(x){L.push({id:x[0],t:x[1],src:"Day "+d.n})});
+    (CU().prep[d.n]||[]).forEach(function(x){L.push({id:"cp_"+x.id,t:x.t,src:"Day "+d.n})});
   });
-  h+='<p class="note">日本現行規定與航空公司行李限制請自行確認，這頁只是整理用。</p>';
+  return L;
+}
+function chipSel(attr,id,cid,none){
+  var c=ctOf(cid),o=CTs().map(function(x){return '<option value="'+x.id+'"'+(x.id===cid?" selected":"")+'>'+esc(x.n)+'</option>'}).join("");
+  if(none)o+='<option value="-"'+(cid==="-"?" selected":"")+'>此階段不帶</option>';
+  if(!c&&cid!=="-")o='<option value="" selected>未分配</option>'+o;
+  return '<span class="cchip" style="--cc:'+(c?c.color:"#888")+'">'+(c?iconSvg(c.icon,16):"")+'<span>'+(c?esc(c.n):(cid==="-"?"不帶":"未分配"))+'</span><select '+attr+'="'+id+'" aria-label="換放在哪個行囊">'+o+'</select></span>';
+}
+function chipHtml(id){return chipSel("data-pb",id,prepCont(id),false)}
+function ckRow(id,text,sub,delKey){
+  return '<div class="cu">'+ckHtml(id,text,sub)+chipHtml(id)+(delKey?'<button class="btn del" data-del="'+delKey+'">刪除</button>':'')+'</div>';
+}
+function itemWarn(x,p){
+  var c=ctOf(x.bag[p]);
+  if(x.rule==="battery")return (c&&c.kind==="bag")?'<small class="bad">鋰電池不能放行李箱托運，請移到隨身包</small>':'<small>鋰電池要留在隨身包，不能托運</small>';
+  if(x.rule==="liquid")return '<small>手提上機：超過 100ml 的液體不能帶</small>';
+  if(x.rule==="blade")return '<small>刀片式刮鬍刀手提上機可能被攔</small>';
+  return "";
+}
+function itemRow(x,p){
+  return '<div class="cu"><label class="ck"><input type="checkbox" data-itck="'+x.id+'"'+(x.ok[p]?" checked":"")+'><span>'+esc(x.n)+itemWarn(x,p)+'</span></label>'+chipSel("data-itmv",x.id,x.bag[p],true)+'<button class="btn del" data-itdel="'+x.id+'">刪除</button></div>';
+}
+function parOf(c,p){var v=c.par&&c.par[p];return(v&&v!==c.id&&ctOf(v))?ctOf(v):null}
+function secHtml(c,p,depth){
+  var items=itemsIn(c.id,p),kids=CTs().filter(function(k){return parOf(k,p)&&parOf(k,p).id===c.id});
+  var h='<section class="csec" id="cs_'+c.id+'" style="--cc:'+c.color+'"><div class="chead">'+badge(c,22)+'<div class="ctitle"><b>'+esc(c.n)+'</b><small>'+esc(c.spec||"")+(c.kind==="carry"?"・隨身":"")+'</small></div><span class="cprog">'+prog(items,p)+'</span></div>';
+  if(!items.length)h+='<p class="note">這裡還沒有東西。</p>';
+  items.forEach(function(x){h+=itemRow(x,p)});
+  if(p==="dep"){
+    var pl=allPrep().filter(function(x){return prepCont(x.id)===c.id});
+    if(pl.length){var dn=pl.filter(function(x){return S.c[x.id]}).length;
+      h+='<details class="prepgrp"><summary>對應的待辦確認項目（'+dn+' / '+pl.length+'）</summary>'+pl.map(function(x){return ckHtml(x.id,x.t,x.src)}).join("")+'</details>'}
+  }
+  kids.forEach(function(k){if(depth<3)h+='<div class="nested"><div class="nlabel">放在「'+esc(c.n)+'」裡面</div>'+secHtml(k,p,depth+1)+'</div>'});
+  h+='<div class="fg"><label class="f">新增物品<input type="text" id="ni_'+c.id+'" placeholder="'+(p==="ret"?"回國才有的，例：伴手禮":"例：變壓器")+'"></label><button class="btn" data-itadd="'+c.id+'">加入</button></div></section>';
+  return h;
+}
+function bagSummary(){
+  var a=activeItems("dep"),b=activeItems("ret");
+  var da=a.filter(function(x){return x.ok.dep}).length,db=b.filter(function(x){return x.ok.ret}).length;
+  return '<button class="panel rule tb bagsum" data-go="bags"><b>行囊</b>　出發前已放好 '+da+' / '+a.length+'　回國前已放好 '+db+' / '+b.length+'<small>點開看每個行李箱與隨身包</small></button>';
+}
+function mgmtRow(c){
+  var io=Object.keys(ICONS).map(function(k){return '<option value="'+k+'"'+(c.icon===k?" selected":"")+'>'+ICONS[k].n+'</option>'}).join("");
+  var co=COLORS.map(function(x){return '<option value="'+x[0]+'"'+(c.color===x[0]?" selected":"")+'>'+x[1]+'</option>'}).join("");
+  function po(pp){var cur=(c.par&&c.par[pp])||"";return '<option value="">不放進別的行囊</option>'+CTs().filter(function(x){return x.id!==c.id}).map(function(x){return '<option value="'+x.id+'"'+(cur===x.id?" selected":"")+'>放進 '+esc(x.n)+'</option>'}).join("")}
+  return '<div class="mgrow"><div class="mghead">'+badge(c,22)+'<b>'+esc(c.n)+'</b><button class="btn del" data-ctdel="'+c.id+'">刪除</button></div><div class="fg">'+
+   '<label class="f">名稱<input type="text" data-cf="'+c.id+'|n" value="'+esc(c.n)+'"></label>'+
+   '<label class="f">說明<input type="text" data-cf="'+c.id+'|spec" value="'+esc(c.spec||"")+'"></label>'+
+   '<label class="f">圖示<select data-cf="'+c.id+'|icon">'+io+'</select></label>'+
+   '<label class="f">顏色<select data-cf="'+c.id+'|color">'+co+'</select></label>'+
+   '<label class="f">類型<select data-cf="'+c.id+'|kind"><option value="bag"'+(c.kind==="bag"?" selected":"")+'>行李箱（托運或手提）</option><option value="carry"'+(c.kind==="carry"?" selected":"")+'>隨身包</option></select></label>'+
+   '<label class="f">出發前放哪<select data-cf="'+c.id+'|par.dep">'+po("dep")+'</select></label>'+
+   '<label class="f">回國前放哪<select data-cf="'+c.id+'|par.ret">'+po("ret")+'</select></label></div></div>';
+}
+function vBags(){
+  var p=ph(),h='';
+  var act=activeItems(p),done=act.filter(function(x){return x.ok[p]}).length,pct=act.length?Math.round(done*100/act.length):0;
+  h+='<h2>行囊</h2><p class="lead">'+(p==="dep"?"出發前：東西放進哪個行囊，放好就勾起來。":"回國前：回程重新分配，再逐項確認。")+'</p>';
+  h+='<div class="bar"><span class="seg" role="group" aria-label="階段"><button data-ph="dep" aria-pressed="'+(p==="dep")+'">出發前</button><button data-ph="ret" aria-pressed="'+(p==="ret")+'">回國前</button></span></div>';
+  h+='<div class="panel money tp"><div class="mrow"><div><small>已放好</small><b>'+done+' / '+act.length+'</b></div><div><small>還沒放</small><b>'+(act.length-done)+'</b></div><div><small>行囊數</small><b>'+CTs().length+'</b></div></div><div class="meter" aria-hidden="true"><i style="width:'+pct+'%"></i></div>';
+  var bad=act.filter(function(x){var c=ctOf(x.bag[p]);return x.rule==="battery"&&c&&c.kind==="bag"});
+  var un=unassignedItems(p);
+  if(bad.length)h+='<p class="note bad" style="margin:0">'+bad.map(function(x){return esc(x.n)}).join("、")+' 放在行李箱裡，托運會被擋，請移到隨身包。</p>';
+  if(un.length)h+='<p class="note bad" style="margin:0">有 '+un.length+' 項沒有放在任何行囊（行囊被刪掉了），請在下方重新分配。</p>';
+  h+='</div>';
+  h+='<div class="ccards">';
+  CTs().forEach(function(c){
+    var it=itemsIn(c.id,p),d=it.filter(function(x){return x.ok[p]}).length,pc=it.length?Math.round(d*100/it.length):0,pa=parOf(c,p);
+    h+='<button class="ccard" style="--cc:'+c.color+'" data-jump="'+c.id+'">'+badge(c,24)+'<span class="cn"><b>'+esc(c.n)+'</b><small>'+(pa?"放進 "+esc(pa.n):esc(c.spec||""))+'</small></span><span class="cp">'+d+'/'+it.length+'</span><span class="cbar"><i style="width:'+pc+'%"></i></span></button>';
+  });
+  h+='</div>';
+  CTs().filter(function(c){return !parOf(c,p)}).forEach(function(c){h+=secHtml(c,p,0)});
+  if(un.length){h+='<section class="csec" style="--cc:#888"><div class="chead"><div class="ctitle"><b>未分配</b></div><span class="cprog">'+prog(un,p)+'</span></div>'+un.map(function(x){return itemRow(x,p)}).join("")+'</section>'}
+  var sug=[["充電頭","電源轉接，Type-C 或 USB 充電頭"],["eSIM（手機內）","出發前先裝好並測過"],["日圓現金","¥100,000，兩人分開放"],["信用卡","2 張以上，海外刷卡已開通"]].filter(function(x){return !ITs().some(function(i){return i.n===x[0]})});
+  if(sug.length){h+='<h3>清單上還沒有，建議補上</h3><div class="panel box ty">'+sug.map(function(x){return '<div class="cu"><span class="sugtxt"><b>'+esc(x[0])+'</b><small>'+esc(x[1])+'</small></span><button class="btn" data-sugg="'+esc(x[0])+'">加到隨身包</button></div>'}).join("")+'</div>'}
+  h+='<details class="addf panel tt" id="ctm"'+(S.ctmOpen?" open":"")+'><summary>行囊主檔管理（新增、改名、換圖示）</summary>'+CTs().map(mgmtRow).join("");
+  h+='<div class="mgrow"><div class="mghead"><b>新增行囊</b></div><div class="fg"><label class="f">名稱<input type="text" id="cn_n" placeholder="例：側背包"></label><label class="f">說明<input type="text" id="cn_s" placeholder="選填"></label><label class="f">圖示<select id="cn_i">'+Object.keys(ICONS).map(function(k){return '<option value="'+k+'">'+ICONS[k].n+'</option>'}).join("")+'</select></label><label class="f">顏色<select id="cn_c">'+COLORS.map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>'}).join("")+'</select></label><label class="f">類型<select id="cn_k"><option value="bag">行李箱（托運或手提）</option><option value="carry">隨身包</option></select></label><button class="btn" data-ctadd="1">新增行囊</button></div></div></details>';
+  h+='<p class="note">在「回國前」新增的物品只會出現在回國清單（例如伴手禮）。勾選、分配都存在這個瀏覽器。</p>';
+  return h;
+}
+function addBagItem(cid){
+  var nm=val("ni_"+cid);if(!nm)return;
+  var p=ph(),n=String(Date.now());
+  ITs().push({id:"u"+n,n:nm,bag:{dep:p==="dep"?cid:"-",ret:cid},ok:{dep:false,ret:false},rule:""});
+  save();rr();
+}
+function addSugg(nm){
+  var cid=carryId();ITs().push({id:"u"+Date.now(),n:nm,bag:{dep:cid,ret:cid},ok:{dep:false,ret:false},rule:""});
+  save();rr();
+}
+function addCt(){
+  var nm=val("cn_n");if(!nm)return;
+  CTs().push({id:"c_"+Date.now(),n:nm,icon:val("cn_i")||"suitcase",color:val("cn_c")||"#2f6fd6",spec:val("cn_s"),kind:val("cn_k")||"bag",par:{dep:"",ret:""}});
+  S.ctmOpen=true;save();rr();
+}
+function rr(){var y=window.scrollY;render();window.scrollTo(0,y)}
+/* ---------- 花費 dashboard ---------- */
+function dayM(day){
+  var r={ac:0,ad:0,pc:0,pd:0};
+  allB().forEach(function(it){if(it.day!==day)return;var m=meth(it);if(m==="paid")return;var a=amt(it),ac=actOf(it);
+    if(ac!==null){if(m==="cash")r.ac+=ac;else r.ad+=ac}else{if(m==="cash")r.pc+=a;else r.pd+=a}});
+  return r;
+}
+function shopSplit(){var b=0,u=0;allShop().forEach(function(x){var t=(+S.p[x.id]||0)*(+(S.q[x.id]===undefined?x.q:S.q[x.id])||0);if(S.b[x.id])b+=t;else u+=t});return{b:b,u:u}}
+function vBudget(){
+  var m=money(),sp=shopSplit(),tot=m.sc+m.sd;
+  var h='<h2>花費</h2><p class="lead">所有支出都在這裡，現金與刷卡分開看。實際已花、預估還會花，一次看完。</p>';
+  h+=moneyBlock(true);
+  var pc=tot?Math.round(m.sc*100/tot):0;
+  h+='<h3>支出方式（實際已花）</h3><div class="panel box tb"><div class="split" aria-hidden="true"><i class="c" style="width:'+pc+'%"></i><i class="d" style="width:'+(tot?100-pc:0)+'%"></i></div><div class="legend"><span><i class="dot c"></i>現金 <b>'+yen(m.sc)+'</b></span><span><i class="dot d"></i>刷卡 <b>'+yen(m.sd)+'</b></span><span>合計 <b>'+yen(tot)+'</b>（'+twd(tot)+'）</span></div></div>';
+  h+='<h3>每天一覽</h3><div class="panel box tg"><div class="scroll"><table class="tbl"><thead><tr><th>日</th><th class="n">現金（實際）</th><th class="n">刷卡（實際）</th><th class="n">現金（預估未花）</th><th class="n">刷卡（預估未花）</th></tr></thead><tbody>';
+  var T={ac:0,ad:0,pc:0,pd:0};
+  DAYS.forEach(function(d){var q=dayM(d.n);T.ac+=q.ac;T.ad+=q.ad;T.pc+=q.pc;T.pd+=q.pd;h+='<tr><td>Day '+d.n+'</td><td class="n">'+yen(q.ac)+'</td><td class="n">'+yen(q.ad)+'</td><td class="n">'+yen(q.pc)+'</td><td class="n">'+yen(q.pd)+'</td></tr>'});
+  h+='<tr><td>代購（先墊）</td><td class="n">'+yen(sp.b)+'</td><td class="n">—</td><td class="n">'+yen(sp.u)+'</td><td class="n">—</td></tr>';
+  h+='<tr class="tot"><td>合計</td><td class="n">'+yen(T.ac+sp.b)+'</td><td class="n">'+yen(T.ad)+'</td><td class="n">'+yen(T.pc+sp.u)+'</td><td class="n">'+yen(T.pd)+'</td></tr></tbody></table></div></div>';
+  var rows=[];
+  allB().forEach(function(it){var ac=actOf(it),mm=meth(it);if(ac!==null&&mm!=="paid")rows.push({day:it.day,n:it.n,a:ac,it:it})});
+  allShop().forEach(function(x){if(S.b[x.id]){var t=(+S.p[x.id]||0)*(+(S.q[x.id]===undefined?x.q:S.q[x.id])||0);rows.push({day:99,n:"代購："+x.n,a:t,shop:true})}});
+  rows.sort(function(a,b){return a.day-b.day});
+  h+='<h3>支出紀錄（已填實際金額，共 '+rows.length+' 筆）</h3><div class="panel box tp">';
+  if(!rows.length)h+='<p class="note">還沒有紀錄。在下方表格的「實際」欄填金額，或用上面的「記一筆實際花費」。</p>';
+  else{h+='<div class="scroll"><table class="tbl"><tbody>'+rows.map(function(r){return '<tr><td><small>'+(r.day===99?"代購":"Day "+r.day)+'</small>'+esc(r.n)+'</td><td class="n">'+yen(r.a)+'</td><td>'+(r.shop?'<span class="pill cash">現金</span>':pillHtml(r.it))+'</td></tr>'}).join("")+'</tbody></table></div>'}
+  h+='</div>';
+  h+='<div class="bar"><span><b>Day 3 去的園區</b></span><span class="seg"><button data-park="land" aria-pressed="'+(S.park==="land")+'">樂園</button><button data-park="sea" aria-pressed="'+(S.park==="sea")+'">海洋</button></span></div>';
+  h+='<h3>全部項目：預估、填實際、點標籤切換付款</h3><div class="panel box tp">'+spendTable(allB(),true)+'</div>';
+  h+='<div class="warnbox"><b>注意</b><ul style="margin:4px 0 0;padding-left:20px"><li>預估是我粗估的餐費與伴手禮，實際以你填的為準。</li><li>快速通關在園內 App 買，只收信用卡。</li><li>匯率以 NT$0.21／¥ 粗估，出發前請看當日牌價。</li></ul></div>';
   return h;
 }
 function spendForm(n){
@@ -496,7 +688,7 @@ function parkBox(){
   return '<div class="panel box"><b>海洋：推薦快速通關（兩人合計約 ¥13,000）</b><ul><li>翱翔（Soaring）¥2,500／人</li><li>冰雪奇緣冒險旅程 ¥2,500／人</li><li>驚魂古塔（Tower of Terror）¥1,500／人</li><li>另有印第安納瓊斯 ¥1,500（11/30 起）、地心探險 ¥2,000、玩具總動員瘋狂遊戲屋 ¥2,000</li></ul><p class="note">海洋要搭 Resort Line，單程 ¥300／人，預算已加進去。價格以 App 當天顯示為準。</p></div>';
 }
 function vShop(){
-  var h='<h2>代購清單</h2><p class="lead">填單價與數量，預算會自動加進「現金與付款」。勾「已買」代表買好了。</p>';
+  var h='<h2>代購清單</h2><p class="lead">填單價與數量，預算會自動加進「花費」。勾「已買」代表買好了。</p>';
   allShop().forEach(function(s){
     var p=S.p[s.id]===undefined?"":S.p[s.id], q=S.q[s.id]===undefined?s.q:S.q[s.id], w=S.w[s.id]||"";
     h+='<div class="panel shop"><h4>'+esc(s.n)+(s.custom?' <button class="btn del" data-del="shop:'+s.id+'">刪除</button>':'')+'</h4><div class="note">買哪裡：'+esc(s.where)+'</div><div class="note">付款：'+s.pay+'</div><p style="margin:8px 0 0">'+esc(s.note)+'</p>'+
@@ -505,19 +697,6 @@ function vShop(){
   });
   h+='<div class="panel rule"><b>代購合計（先墊，現金）</b>：'+yen(shopTotal())+'</div>';
   h+='<details class="addf panel"><summary>＋ 新增代購</summary><div class="fg"><label class="f">商品名<input type="text" id="sn" placeholder="例：藥妝"></label><label class="f">單價（¥）<input type="number" min="0" inputmode="numeric" id="sp"></label><label class="f">數量<input type="number" min="1" inputmode="numeric" id="sq" value="1"></label><label class="f">買哪裡<input type="text" id="sw" placeholder="選填"></label><button class="btn" data-add="shop">加入</button></div></details>';
-  return h;
-}
-function vBudget(){
-  var s=sums(0),shop=shopTotal(),cash=s.cash+shop,left=100000-cash,pct=Math.min(100,cash/1000);
-  var h='<h2>現金與付款</h2><p class="lead">兩人合計 ¥100,000（各 ¥50,000）。現金優先，只能刷卡的先扣掉。</p>';
-  h+=moneyBlock(false);
-  h+='<p class="note">在下面的表格，每一列「實際」欄填你真正花的金額，上方的已花與剩下就會即時更新。匯率以 NT$0.21／¥ 粗估。</p>';
-  h+='<div class="bar"><span><b>Day 3 去的園區</b></span><span class="seg"><button data-park="land" aria-pressed="'+(S.park==="land")+'">樂園</button><button data-park="sea" aria-pressed="'+(S.park==="sea")+'">海洋</button></span></div>';
-  h+='<h3>每天預估</h3><div class="panel box tg"><div class="scroll"><table class="tbl"><thead><tr><th>日</th><th class="n">現金</th><th class="n">信用卡</th><th class="n">已付</th></tr></thead><tbody>';
-  DAYS.forEach(function(d){var q=sums(d.n);h+='<tr><td>Day '+d.n+'</td><td class="n">'+yen(q.cash)+'</td><td class="n">'+yen(q.card)+'</td><td class="n">'+yen(q.paid)+'</td></tr>'});
-  h+='<tr><td>代購（先墊）</td><td class="n">'+yen(shop)+'</td><td class="n">—</td><td class="n">—</td></tr><tr class="tot"><td>合計</td><td class="n">'+yen(cash)+'</td><td class="n">'+yen(s.card)+'</td><td class="n">'+yen(s.paid)+'</td></tr></tbody></table></div></div>';
-  h+='<h3>全部項目：預估、填實際、點標籤切換付款</h3><div class="panel box tp">'+spendTable(allB(),true)+spendForm(0)+'</div>';
-  h+='<div class="warnbox"><b>注意</b><ul style="margin:4px 0 0;padding-left:20px"><li>餐費、伴手禮都是粗估，實際依消費而定。</li><li>快速通關在園內 App 買，只收信用卡；現場有人服務的櫃檯收現金，但名額少，不要依賴。</li><li>兩人現金分開放，其中一人不夠時再互相調度。</li></ul></div>';
   return h;
 }
 function vGaps(){
@@ -538,23 +717,39 @@ function render(){
   else if(v==="shopping")h=vShop();
   else if(v==="budget")h=vBudget();
   else if(v==="gaps")h=vGaps();
-  else if(v==="luggage")h=vBag();
+  else if(v==="bags")h=vBags();
   el("view").innerHTML=h;
 }
 function go(v){cur=v;try{history.replaceState(null,"","#"+v)}catch(e){location.hash=v}render();window.scrollTo(0,0)}
 document.addEventListener("click",function(e){
-  var t=e.target.closest("[data-go],[data-pay],[data-park],[data-toggle],[data-add],[data-del]");
+  var t=e.target.closest("[data-go],[data-pay],[data-park],[data-toggle],[data-add],[data-del],[data-ph],[data-jump],[data-itadd],[data-itdel],[data-ctdel],[data-ctadd],[data-sugg]");
   if(!t)return;
   if(t.dataset.go){go(t.dataset.go)}
   else if(t.dataset.pay){var it=allB().filter(function(x){return x.id===t.dataset.pay})[0];S.m[it.id]=MNEXT[meth(it)];save();var y=window.scrollY;render();window.scrollTo(0,y)}
   else if(t.dataset.park){S.park=t.dataset.park;save();var y2=window.scrollY;render();window.scrollTo(0,y2)}
   else if(t.dataset.add){addItem(t.dataset.add)}
+  else if(t.dataset.ph){S.ph=t.dataset.ph;save();rr()}
+  else if(t.dataset.jump){var je=document.getElementById("cs_"+t.dataset.jump);if(je&&je.scrollIntoView)je.scrollIntoView({behavior:"smooth",block:"start"})}
+  else if(t.dataset.itadd){addBagItem(t.dataset.itadd)}
+  else if(t.dataset.itdel){S.cu.it=ITs().filter(function(x){return x.id!==t.dataset.itdel});save();rr()}
+  else if(t.dataset.ctdel){S.cu.ct=CTs().filter(function(x){return x.id!==t.dataset.ctdel});save();rr()}
+  else if(t.dataset.ctadd){addCt()}
+  else if(t.dataset.sugg){addSugg(t.dataset.sugg)}
   else if(t.dataset.del){delItem(t.dataset.del)}
   else if(t.dataset.toggle){var ds=document.querySelectorAll("details.stop");var anyClosed=Array.prototype.some.call(ds,function(d){return !d.open});Array.prototype.forEach.call(ds,function(d){d.open=anyClosed})}
 });
 document.addEventListener("change",function(e){
   var t=e.target;
-  if(t.dataset.act!==undefined){S.act[t.dataset.act]=t.value;save();var ya=window.scrollY;render();window.scrollTo(0,ya)}
+  if(t.dataset.itck){var it1=ITs().filter(function(x){return x.id===t.dataset.itck})[0];if(it1){it1.ok[ph()]=t.checked;save();rr()}}
+  else if(t.dataset.itmv){var it2=ITs().filter(function(x){return x.id===t.dataset.itmv})[0];if(it2){it2.bag[ph()]=t.value;save();rr()}}
+  else if(t.dataset.pb){S.pb[t.dataset.pb]=t.value;save();rr()}
+  else if(t.dataset.cf){var pr=t.dataset.cf.split("|"),cc=ctOf(pr[0]);
+    if(cc){var f=pr[1],v=t.value;
+      if(f==="par.dep"||f==="par.ret"){var pp=f.slice(4),pt=ctOf(v);if(v&&(v===cc.id||(pt&&pt.par&&pt.par[pp]===cc.id)))v="";cc.par=cc.par||{dep:"",ret:""};cc.par[pp]=v}
+      else if(f==="n"){if(!v.trim())v=cc.n;cc.n=v.trim()}
+      else cc[f]=v;
+      S.ctmOpen=true;save();rr()}}
+  else if(t.dataset.act!==undefined){S.act[t.dataset.act]=t.value;save();var ya=window.scrollY;render();window.scrollTo(0,ya)}
   else if(t.dataset.ck){S.c[t.dataset.ck]=t.checked;if(t.dataset.ck.indexOf("sb_")===0)S.b[t.dataset.ck.slice(3)]=t.checked;save();var y=window.scrollY;render();window.scrollTo(0,y)}
   else if(t.dataset.bag){var pr=t.dataset.bag.split(":");(CU().bag[pr[0]]||[]).forEach(function(x){if(x.id===pr[1])x.ok=t.checked});save();var yb=window.scrollY;render();window.scrollTo(0,yb)}
   else if(t.dataset.b){S.b[t.dataset.b]=t.checked;S.c["sb_"+t.dataset.b]=t.checked;save();var yc=window.scrollY;render();window.scrollTo(0,yc)}
@@ -566,7 +761,7 @@ function val(id){var x=document.getElementById(id);return x?x.value.trim():""}
 function addItem(k){
   var c=CU(),a=k.split(":"),y=window.scrollY,id=String(Date.now());
   if(a[0]==="stop"){var nm=val("nn");if(!nm)return;var n=a[1];(c.stops[n]=c.stops[n]||[]).push({id:"cs"+id,t:val("nt"),n:nm,note:val("nm")})}
-  else if(a[0]==="prep"){var np=val("pn");if(!np)return;(c.prep[a[1]]=c.prep[a[1]]||[]).push({id:id,t:np})}
+  else if(a[0]==="prep"){var np=val("pn");if(!np)return;(c.prep[a[1]]=c.prep[a[1]]||[]).push({id:id,t:np});S.pb["cp_"+id]=val("pc")||carryId()}
   else if(a[0]==="bag"){var nb=val("bn_"+a[1]);if(!nb)return;(c.bag[a[1]]=c.bag[a[1]]||[]).push({id:id,t:nb,ok:false})}
   else if(a[0]==="spend"){var nm2=val("en"),am=+val("ea");if(!nm2||!(am>0))return;var day=+a[1]||+val("ed")||1;c.spend.push({id:"cx"+id,day:day,n:nm2,a:am,m:val("em")||"cash",note:"自己新增",custom:true});S.act["cx"+id]=String(am)}
   else if(a[0]==="shop"){var nm3=val("sn");if(!nm3)return;c.shop.push({id:"cp"+id,n:nm3,where:val("sw")||"未填",pay:"現金",q:+val("sq")||1,note:"自己新增",day:0,custom:true});S.p["cp"+id]=val("sp")}
@@ -575,7 +770,7 @@ function addItem(k){
 function delItem(k){
   var c=CU(),a=k.split(":"),y=window.scrollY;
   if(a[0]==="stop"){c.stops[a[1]]=(c.stops[a[1]]||[]).filter(function(x){return x.id!==a[2]})}
-  else if(a[0]==="prep"){c.prep[a[1]]=(c.prep[a[1]]||[]).filter(function(x){return x.id!==a[2]});delete S.c["cp_"+a[2]]}
+  else if(a[0]==="prep"){c.prep[a[1]]=(c.prep[a[1]]||[]).filter(function(x){return x.id!==a[2]});delete S.c["cp_"+a[2]];delete S.pb["cp_"+a[2]]}
   else if(a[0]==="bag"){c.bag[a[1]]=(c.bag[a[1]]||[]).filter(function(x){return x.id!==a[2]})}
   else if(a[0]==="spend"){c.spend=c.spend.filter(function(x){return x.id!==a[1]});delete S.act[a[1]]}
   else if(a[0]==="shop"){c.shop=c.shop.filter(function(x){return x.id!==a[1]})}
@@ -584,8 +779,9 @@ function delItem(k){
 document.addEventListener("keydown",function(e){
   if(e.key!=="Enter"||e.isComposing||e.target.tagName!=="INPUT")return;
   var fg=e.target.closest(".fg");if(!fg)return;
-  var b=fg.querySelector("button[data-add]");if(b){e.preventDefault();b.click()}
+  var b=fg.querySelector("button[data-add],button[data-itadd],button[data-ctadd]");if(b){e.preventDefault();b.click()}
 });
+document.addEventListener("toggle",function(e){var d=e.target;if(d&&d.id==="ctm"){S.ctmOpen=d.open;save()}},true);
 function fromHash(){var h=(location.hash||"").slice(1);var ok=TABS.some(function(t){return t[0]===h&&h!=="sep"});cur=ok?h:"overview";render()}
 window.addEventListener("hashchange",fromHash);
 fromHash();

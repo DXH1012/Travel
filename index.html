@@ -40,7 +40,7 @@ nav.tabs .sep{flex:0 0 1px;background:var(--line);margin:4px 2px}
 main{padding:16px 0 calc(80px + env(safe-area-inset-bottom))}
 </style>
 <header class="top"><div class="wrap">
-  <div class="brand"><h1>東京 5 天 4 夜（2 人）</h1><span class="sub">12/15 – 12/19・上野 APA 飯店</span><button class="leftchip" id="leftchip" data-go="budget" aria-label="現金剩餘，點開花費"></button></div>
+  <div class="brand"><h1>東京 5 天 4 夜（2 人）</h1><span class="sub">12/15 – 12/19・上野 APA 飯店</span><button class="syncbtn" data-go="overview" aria-label="雲端同步狀態"><span class="syncdot off" id="syncdot"></span></button><button class="leftchip" id="leftchip" data-go="budget" aria-label="現金剩餘，點開花費"></button></div>
   <nav class="tabs" id="tabs" role="tablist" aria-label="分頁"></nav>
 </div></header>
 <main class="wrap" id="view"></main>
@@ -117,6 +117,10 @@ label.ck small{display:block;color:var(--muted);text-decoration:none}
 .shop .done input{width:22px;height:22px;accent-color:var(--accent)}
 .note{color:var(--muted);font-size:14px}
 a{color:var(--accent)}
+.syncbtn{border:0;background:transparent;padding:8px;min-height:36px;display:inline-flex;align-items:center}
+.syncdot{width:12px;height:12px;border-radius:50%;background:#aab2bd;display:inline-block}
+.syncdot.ok{background:#2e9e5f}.syncdot.busy{background:#e0a21a}.syncdot.err{background:#d0443f}
+.syncbox .fg input[readonly]{width:100%}
 .ibadge{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px;color:#fff;flex:0 0 auto}
 .cchip{position:relative;display:inline-flex;gap:5px;align-items:center;padding:4px 10px;border-radius:999px;border:1.5px solid var(--cc,#888);background:#fff;font-size:13px;font-weight:700;white-space:nowrap;min-height:36px;color:var(--ink)}
 .cchip svg{color:var(--cc,#888)}
@@ -217,7 +221,7 @@ details.addf>summary{cursor:pointer;font-weight:700;color:var(--accent);min-heig
 var RATE=0.21;
 var S={c:{},m:{},park:"land",p:{},q:{},w:{},b:{},act:{},pb:{},ph:"dep"};
 try{var raw=localStorage.getItem("tokyo-trip-v1");if(raw){var o=JSON.parse(raw);for(var k in o){S[k]=o[k]}}}catch(e){}
-function save(){try{localStorage.setItem("tokyo-trip-v1",JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem("tokyo-trip-v1",JSON.stringify(S))}catch(e){}syncSoon()}
 function yen(n){return "¥"+Math.round(n).toLocaleString("en-US")}
 function twd(n){return "NT$"+Math.round(n*RATE).toLocaleString("en-US")}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
@@ -452,6 +456,7 @@ function vOverview(){
   var h='<h2>先看這裡</h2><p class="lead">點上面 Day 1 到 Day 5 看每天的行程、交通、要準備的東西與花費。點行程那一列會展開細節。</p>';
   h+=moneyBlock(true);
   h+=bagSummary();
+  h+=syncPanel();
   h+='<h3>每天一覽</h3><div class="grid5">';
   DAYS.forEach(function(d){var q=sums(d.n);h+='<button class="daycard" data-go="day'+d.n+'"><span class="d">Day '+d.n+'・'+d.date+'</span><span class="t">'+d.title+'</span><span class="s">'+d.one+'</span><span class="s">現金 '+yen(q.cash)+'・卡 '+yen(q.card)+'</span></button>'});
   h+='</div>';
@@ -722,7 +727,7 @@ function render(){
 }
 function go(v){cur=v;try{history.replaceState(null,"","#"+v)}catch(e){location.hash=v}render();window.scrollTo(0,0)}
 document.addEventListener("click",function(e){
-  var t=e.target.closest("[data-go],[data-pay],[data-park],[data-toggle],[data-add],[data-del],[data-ph],[data-jump],[data-itadd],[data-itdel],[data-ctdel],[data-ctadd],[data-sugg]");
+  var t=e.target.closest("[data-go],[data-pay],[data-park],[data-toggle],[data-add],[data-del],[data-ph],[data-jump],[data-itadd],[data-itdel],[data-ctdel],[data-ctadd],[data-sugg],[data-syon],[data-syoff],[data-sypull],[data-sycopy]");
   if(!t)return;
   if(t.dataset.go){go(t.dataset.go)}
   else if(t.dataset.pay){var it=allB().filter(function(x){return x.id===t.dataset.pay})[0];S.m[it.id]=MNEXT[meth(it)];save();var y=window.scrollY;render();window.scrollTo(0,y)}
@@ -735,12 +740,17 @@ document.addEventListener("click",function(e){
   else if(t.dataset.ctdel){S.cu.ct=CTs().filter(function(x){return x.id!==t.dataset.ctdel});save();rr()}
   else if(t.dataset.ctadd){addCt()}
   else if(t.dataset.sugg){addSugg(t.dataset.sugg)}
+  else if(t.dataset.syon){var su=document.querySelector('[data-sy="url"]');if(su&&su.value.trim())SY.url=su.value.trim();if(!SY.room)SY.room=genRoom();SY.on=true;SY.last=null;saveSY();startSync();rr()}
+  else if(t.dataset.syoff){SY.on=false;SY.last=null;stopSync();saveSY();setSt("off");rr()}
+  else if(t.dataset.sypull){pull()}
+  else if(t.dataset.sycopy){var sl=document.getElementById("sharelink");try{navigator.clipboard.writeText(sl.value).then(function(){setSt(SY.st,"已複製連結")},function(){sl.select();setSt(SY.st,"請長按連結複製")})}catch(e){sl.select();setSt(SY.st,"請長按連結複製")}}
   else if(t.dataset.del){delItem(t.dataset.del)}
   else if(t.dataset.toggle){var ds=document.querySelectorAll("details.stop");var anyClosed=Array.prototype.some.call(ds,function(d){return !d.open});Array.prototype.forEach.call(ds,function(d){d.open=anyClosed})}
 });
 document.addEventListener("change",function(e){
   var t=e.target;
-  if(t.dataset.itck){var it1=ITs().filter(function(x){return x.id===t.dataset.itck})[0];if(it1){it1.ok[ph()]=t.checked;save();rr()}}
+  if(t.dataset.sy==='url'){SY.url=t.value.trim()||DEFAULT_DB;saveSY()}
+  else if(t.dataset.itck){var it1=ITs().filter(function(x){return x.id===t.dataset.itck})[0];if(it1){it1.ok[ph()]=t.checked;save();rr()}}
   else if(t.dataset.itmv){var it2=ITs().filter(function(x){return x.id===t.dataset.itmv})[0];if(it2){it2.bag[ph()]=t.value;save();rr()}}
   else if(t.dataset.pb){S.pb[t.dataset.pb]=t.value;save();rr()}
   else if(t.dataset.cf){var pr=t.dataset.cf.split("|"),cc=ctOf(pr[0]);
@@ -757,6 +767,151 @@ document.addEventListener("change",function(e){
   else if(t.dataset.q){S.q[t.dataset.q]=t.value;save();var y4=window.scrollY;render();window.scrollTo(0,y4)}
   else if(t.dataset.w){S.w[t.dataset.w]=t.value;save()}
 });
+/* ---------- 雲端同步（Firebase Realtime Database REST） ---------- */
+var DEFAULT_DB="https://tokyo-trip-dx2026-default-rtdb.asia-southeast1.firebasedatabase.app";
+var SY={url:DEFAULT_DB,room:"",on:false,last:null,st:"off",msg:""};
+try{var sr=JSON.parse(localStorage.getItem("tokyo-sync-v1")||"null");if(sr){SY.url=sr.url||DEFAULT_DB;SY.room=sr.room||"";SY.on=!!sr.on;SY.last=sr.last||null}}catch(e){}
+try{var qm=/[?&]room=([A-Za-z0-9_-]{8,64})/.exec(location.search);if(qm&&qm[1]!==SY.room){SY.room=qm[1];SY.on=true;SY.last=null}}catch(e){}
+function saveSY(){try{localStorage.setItem("tokyo-sync-v1",JSON.stringify({url:SY.url,room:SY.room,on:SY.on,last:SY.last}))}catch(e){}}
+function saveLocal(){try{localStorage.setItem("tokyo-trip-v1",JSON.stringify(S))}catch(e){}}
+function canon(o){
+  if(o===null||typeof o!=="object")return JSON.stringify(o===undefined?null:o);
+  if(Array.isArray(o))return "["+o.map(canon).join(",")+"]";
+  return "{"+Object.keys(o).sort().map(function(k){return JSON.stringify(k)+":"+canon(o[k])}).join(",")+"}";
+}
+function iter(o,cb){if(!o||typeof o!=="object")return;for(var k in o){if(o[k]!==null&&o[k]!==undefined)cb(k,o[k])}}
+var MAPS=["c","m","p","q","w","b","act","pb"],LISTS=["ct","it","spend","shop"],NEST=["stops","prep"];
+function clone(o){return o===undefined?undefined:JSON.parse(JSON.stringify(o))}
+function cp(x,i){var y=JSON.parse(JSON.stringify(x));y.o=i;return y}
+function flatS(){
+  var f={},c=CU();
+  MAPS.forEach(function(k){iter(S[k],function(id,v){f[k+"/"+id]=v})});
+  f.park=S.park||"land";
+  LISTS.forEach(function(k){(c[k]||[]).forEach(function(x,i){f[k+"/"+x.id]=cp(x,i)})});
+  NEST.forEach(function(k){iter(c[k],function(key,arr){(arr||[]).forEach(function(x,i){f[k+"/"+key+"/"+x.id]=cp(x,i)})})});
+  return f;
+}
+function flatTree(t){
+  var f={};if(!t)return f;
+  MAPS.forEach(function(k){iter(t[k],function(id,v){f[k+"/"+id]=v})});
+  if(t.park!==undefined&&t.park!==null)f.park=t.park;
+  LISTS.forEach(function(k){iter(t[k],function(id,v){f[k+"/"+id]=v})});
+  NEST.forEach(function(k){iter(t[k],function(key,o){iter(o,function(id,v){f[k+"/"+key+"/"+id]=v})})});
+  return f;
+}
+function applyFlat(f){
+  var old=S.cu||{},N={},cu={ct:[],it:[],spend:[],shop:[],stops:{},prep:{},bag:old.bag||{}};
+  MAPS.forEach(function(k){N[k]={}});
+  for(var p in f){
+    var a=p.split("/"),k=a[0],v=clone(f[p]);
+    if(N[k]&&a.length===2)N[k][a[1]]=v;
+    else if(k==="park")S.park=v;
+    else if(LISTS.indexOf(k)>=0&&a.length===2)cu[k].push(v);
+    else if(NEST.indexOf(k)>=0&&a.length===3)(cu[k][a[1]]=cu[k][a[1]]||[]).push(v);
+  }
+  function so(l){l.sort(function(x,y){return(x.o||0)-(y.o||0)})}
+  LISTS.forEach(function(k){so(cu[k])});
+  NEST.forEach(function(k){for(var q in cu[k])so(cu[k][q])});
+  if(!cu.ct.length&&!cu.it.length){cu.ct=old.ct||[];cu.it=old.it||[]}
+  MAPS.forEach(function(k){S[k]=N[k]});
+  S.cu=cu;
+}
+function diffOf(a,b){
+  var d={},p;
+  for(p in a){if(canon(a[p])!==canon(b[p]))d[p]=a[p]}
+  for(p in b){if(a[p]===undefined)d[p]=null}
+  return d;
+}
+function merge(lf,last,rf){
+  var out={},keys={},p;
+  for(p in lf)keys[p]=1;for(p in last)keys[p]=1;for(p in rf)keys[p]=1;
+  for(p in keys){
+    var l=lf[p],a=last[p],r=rf[p],lc=canon(l)!==canon(a);
+    var v=lc?l:r;
+    if(v!==undefined)out[p]=v;
+  }
+  return out;
+}
+function dbUrl(path){return SY.url.replace(/\/+$/,"")+"/rooms/"+SY.room+(path?"/"+path:"")+".json"}
+function chk(r){if(!r.ok)throw new Error("HTTP "+r.status);return r}
+function patchRaw(d){
+  var ks=Object.keys(d);if(!ks.length)return Promise.resolve();
+  return fetch(dbUrl(),{method:"PATCH",body:JSON.stringify(d)}).then(chk).catch(function(){
+    var chain=Promise.resolve();
+    ks.forEach(function(k){chain=chain.then(function(){return d[k]===null?fetch(dbUrl(k),{method:"DELETE"}).then(chk):fetch(dbUrl(k),{method:"PUT",body:JSON.stringify(d[k])}).then(chk)})});
+    return chain;
+  });
+}
+var syT=null,syPT=null,syBusy=false,syES=null,syPoll=null;
+function setSt(st,msg){SY.st=st;SY.msg=msg||"";paintSync()}
+function typing(){var a=document.activeElement;return !!(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))}
+var needRender=false;
+function refresh(){if(typing()){needRender=true;return}rr()}
+function syncSoon(){if(!SY.on||!SY.room)return;clearTimeout(syT);syT=setTimeout(pushNow,700)}
+function pushNow(){
+  if(!SY.on||!SY.room||!SY.last||typeof fetch!=="function")return;
+  if(syBusy){syncSoon();return}
+  var lf=flatS(),d=diffOf(lf,SY.last);
+  if(!Object.keys(d).length){setSt("ok");return}
+  syBusy=true;setSt("busy","同步中");
+  patchRaw(d).then(function(){SY.last=clone(lf);saveSY();syBusy=false;setSt("ok")}).catch(function(e){syBusy=false;setSt("err","送出失敗："+(e&&e.message||e))});
+}
+function pull(){
+  if(!SY.on||!SY.room||typeof fetch!=="function")return Promise.resolve();
+  if(syBusy)return Promise.resolve();
+  syBusy=true;setSt("busy","同步中");
+  return fetch(dbUrl()).then(chk).then(function(r){return r.json()}).then(function(tree){
+    var rf=flatTree(tree),lf=flatS(),before=canon(lf);
+    if(!SY.last){
+      if(!Object.keys(rf).length){return patchRaw(lf).then(function(){SY.last=clone(lf)})}
+      applyFlat(rf);SY.last=clone(rf);saveLocal();refresh();return;
+    }
+    var out=merge(lf,SY.last,rf);
+    applyFlat(out);
+    var changed=canon(flatS())!==before;
+    return patchRaw(diffOf(out,rf)).then(function(){SY.last=clone(out);saveLocal();if(changed)refresh()});
+  }).then(function(){saveSY();syBusy=false;setSt("ok")}).catch(function(e){syBusy=false;setSt("err","同步失敗："+(e&&e.message||e))});
+}
+function stopSync(){
+  clearTimeout(syT);clearTimeout(syPT);clearInterval(syPoll);syPoll=null;
+  if(syES){try{syES.close()}catch(e){}syES=null}
+}
+function startSync(){
+  stopSync();
+  if(!SY.on||!SY.room){setSt("off");return}
+  pull();
+  try{if(typeof EventSource==="function"){syES=new EventSource(dbUrl());["put","patch"].forEach(function(t){syES.addEventListener(t,function(){clearTimeout(syPT);syPT=setTimeout(pull,400)})});syES.onerror=function(){}}}catch(e){}
+  syPoll=setInterval(function(){if(!document.hidden)pull()},10000);
+}
+function genRoom(){
+  var a="abcdefghijkmnpqrstuvwxyz23456789",s="tk-";
+  try{var u=new Uint8Array(14);crypto.getRandomValues(u);for(var i=0;i<14;i++)s+=a[u[i]%a.length]}catch(e){for(var j=0;j<14;j++)s+=a[Math.floor(Math.random()*a.length)]}
+  return s;
+}
+function shareLink(){return location.origin+location.pathname+"?room="+SY.room}
+var STXT={off:"未開啟",ok:"已同步",busy:"同步中…",err:"同步失敗"};
+function paintSync(){
+  var d=document.getElementById("syncdot");
+  if(d){d.className="syncdot "+SY.st;d.title="雲端同步："+STXT[SY.st]+(SY.msg?"（"+SY.msg+"）":"");d.setAttribute("aria-label",d.title)}
+  var t=document.getElementById("synctxt");
+  if(t)t.textContent=STXT[SY.st]+(SY.msg?"：":"")+SY.msg;
+}
+function syncPanel(){
+  var h='<div class="panel box tt syncbox"><b>雲端同步</b>';
+  if(!SY.on){
+    h+='<p class="note" style="margin:6px 0">目前每支手機各存各的。開啟後，你和同行的人開同一個連結，行囊、花費、行程、勾選都會同步。</p>'+
+    '<div class="fg"><label class="f">資料庫網址<input type="text" data-sy="url" value="'+esc(SY.url)+'"></label><button class="btn" data-syon="1">開啟同步，產生房間代碼</button></div>';
+  }else{
+    h+=' <span class="note" id="synctxt">'+STXT[SY.st]+(SY.msg?"："+esc(SY.msg):"")+'</span>'+
+    '<p class="note" style="margin:6px 0">把下面的連結傳給同行的人，用手機打開就會加入同一份資料。連結等於密碼，別貼到公開的地方。</p>'+
+    '<div class="fg"><label class="f">分享連結<input type="text" readonly id="sharelink" value="'+esc(shareLink())+'"></label><button class="btn" data-sycopy="1">複製連結</button></div>'+
+    '<div class="fg"><button class="btn" data-sypull="1">立即同步</button><button class="btn del" data-syoff="1">關閉同步</button></div>';
+  }
+  return h+'</div>';
+}
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&SY.on)pull()});
+document.addEventListener("focusout",function(){if(needRender){setTimeout(function(){if(needRender&&!typing()){needRender=false;rr()}},250)}});
+
 function val(id){var x=document.getElementById(id);return x?x.value.trim():""}
 function addItem(k){
   var c=CU(),a=k.split(":"),y=window.scrollY,id=String(Date.now());
@@ -785,6 +940,7 @@ document.addEventListener("toggle",function(e){var d=e.target;if(d&&d.id==="ctm"
 function fromHash(){var h=(location.hash||"").slice(1);var ok=TABS.some(function(t){return t[0]===h&&h!=="sep"});cur=ok?h:"overview";render()}
 window.addEventListener("hashchange",fromHash);
 fromHash();
+startSync();paintSync();
 })();
 </script>
 </body>
